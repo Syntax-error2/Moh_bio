@@ -19,8 +19,10 @@
     <?php include('navbar_header.php'); ?>
     
     <?php
-    $staff_query = $conn->query("SELECT * FROM personnels WHERE personnel_id='$_GET[personnel_id]'");
+    $staff_query = $conn->prepare('SELECT * FROM personnels WHERE personnel_id = ?');
+    $staff_query->execute([$_GET['personnel_id'] ?? null]);
     $staff_row = $staff_query->fetch();
+    if (!$staff_row) { exit('Personnel record not found.'); }
     ?>
     <!-- Breadcrumb-->
       <div class="breadcrumb-holder">
@@ -28,7 +30,7 @@
           <ul class="breadcrumb">
             <li style="color: blue"><strong style="margin-right: 4px;"><?php echo $schoolName; ?> | </strong></li>
             <li class="breadcrumb-item"><a href="home.php">Home</a></li>
-            <li class="breadcrumb-item"><a href="list_personnel.php?dept=<?php echo $_GET['dept']; ?>">List of Personnel</a></li>
+            <li class="breadcrumb-item"><a href="list_personnel.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>">List of Personnel</a></li>
             <li class="breadcrumb-item active">Add Service Record</li>
             
                         <li class="breadcrumb-item active"><?php
@@ -65,7 +67,7 @@
             <div class="col-lg-12 col-md-12">
               
               
-              <form action="save_add_personnel.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>" method="POST">
+              <form action="save_add_personnel.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>" method="POST">
  
               <input type="hidden" name="personnel_id" value="<?php echo $_GET['personnel_id']; ?>" />
               
@@ -239,7 +241,7 @@
    
    
             <div class="modal-footer">                        
-              <a href="list_personnel_individual_details_SR.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>" class="btn btn-secondary" style="color: white; float: left; margin-left: 12px;">Cancel</a>
+              <a href="list_personnel_individual_details_SR.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>" class="btn btn-secondary" style="color: white; float: left; margin-left: 12px;">Cancel</a>
               <button name="add_servRecord" type="submit" class="btn btn-primary" style="float: right; margin-right: 12px;">Add</button>
            </div>
            

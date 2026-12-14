@@ -47,7 +47,7 @@
                                                   </div>
                                                   
                                                   <div class="col-md-6">
-                                                    <input value="<?php echo substr($ps_row['event_date'], 13, 10); ?>" name="sem_date_to" type="text" class="form-control" />
+                                                    <input value="<?php echo htmlspecialchars($ps_row['event_date_to'] ?? substr($ps_row['event_date'], 13, 10)); ?>" name="sem_date_to" type="text" class="form-control" />
                                                     <small class="form-text">To</small>
                                                   </div> 
                                                   

@@ -348,7 +348,7 @@ $order = isset($_GET['order']) && strtolower(trim($_GET['order'])) === 'desc' ? 
             <i class="fa fa-id-card-o"></i>
             <span class="tb-chip-name"><?php echo htmlspecialchars($staff['fname'] . ' ' . $staff['lname']); ?></span>
             <?php if (!empty($staff['do_name'])) { ?>
-                <span class="tb-chip-sub">&bull; <?php echo htmlspecialchars($staff['do_name']); ?></span>
+                <span class="tb-chip-sub">&bull; <?php echo htmlspecialchars($staff['do_name'] ?? ''); ?></span>
             <?php } ?>
         </div>
     </div>
@@ -409,7 +409,7 @@ $order = isset($_GET['order']) && strtolower(trim($_GET['order'])) === 'desc' ? 
                 </div>
                 <div class="form-row" style="display: flex; margin-bottom: 3px; align-items: flex-end;">
                     <div class="form-label" style="font-weight: bold; margin-right: 10px; width: 65px;">Status</div>
-                    <div class="form-value" style="flex-grow: 1; border-bottom: 1px solid #000; font-weight: bold; text-transform: uppercase;"><?php echo htmlspecialchars($staff['empStat_name']); ?></div>
+                    <div class="form-value" style="flex-grow: 1; border-bottom: 1px solid #000; font-weight: bold; text-transform: uppercase;"><?php echo htmlspecialchars($staff['empStat_name'] ?? ''); ?></div>
                 </div>
             </div>
             
@@ -424,7 +424,7 @@ $order = isset($_GET['order']) && strtolower(trim($_GET['order'])) === 'desc' ? 
                 </div>
                 <div class="form-row" style="display: flex; margin-bottom: 3px; align-items: flex-end;">
                     <div class="form-label" style="font-weight: bold; margin-right: 10px; width: 105px;">Unit</div>
-                    <div class="form-value" style="flex-grow: 1; border-bottom: 1px solid #000; font-weight: bold; text-transform: uppercase;"><?php echo htmlspecialchars($staff['do_name']); ?></div>
+                    <div class="form-value" style="flex-grow: 1; border-bottom: 1px solid #000; font-weight: bold; text-transform: uppercase;"><?php echo htmlspecialchars($staff['do_name'] ?? ''); ?></div>
                 </div>
             </div>
             

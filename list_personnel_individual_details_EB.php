@@ -13,7 +13,7 @@
   <?php
   
  
-  $get_dept=$_GET['dept'];
+  $get_dept=$_GET['dept'] ?? '';
   
   if(isset($_POST['filterPosition'])){
   $filterPosition=$_POST['filter'];
@@ -32,8 +32,10 @@
     <?php include('navbar_header.php'); ?>
     
     <?php
-    $staff_query = $conn->query("SELECT * FROM personnels WHERE personnel_id='$_GET[personnel_id]'");
+    $staff_query = $conn->prepare('SELECT * FROM personnels WHERE personnel_id = ?');
+    $staff_query->execute([$_GET['personnel_id'] ?? null]);
     $staff_row = $staff_query->fetch();
+    if (!$staff_row) { exit('Personnel record not found.'); }
     
     $emp_stat_query5 = $conn->query("SELECT * from shifts WHERE shift_id='$staff_row[shift_id]'");
     $es_row5=$emp_stat_query5->fetch();
@@ -44,7 +46,7 @@
           <ul class="breadcrumb">
             <li style="color: blue"><strong style="margin-right: 4px;"><?php echo $schoolName; ?> | </strong></li>
             <li class="breadcrumb-item"><a href="home.php">Home</a></li>
-            <li class="breadcrumb-item"><a href="list_personnel.php?dept=<?php echo $_GET['dept']; ?>">List of Personnel</a></li>
+            <li class="breadcrumb-item"><a href="list_personnel.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>">List of Personnel</a></li>
             <li class="breadcrumb-item active"><?php
                           
                  
@@ -110,7 +112,7 @@
                       </h4>
                     </a>
 
-                    <button type="button" class="btn btn-outline-secondary btn-sm ml-2" data-toggle="modal" data-target="#updateShiftSingleModal" onclick="$('#updateShiftSingleModal').modal('show'); return false;" title="Click to change work shift / schedule..." style="cursor: pointer; font-size: 13px; padding: 3px 8px; font-weight: bold; <?php if($es_row5['type']==='Regular Shift'){ ?> color: green; border-color: green; <?php }elseif($es_row5['type']==='Night Shift'){ ?> color: blue; border-color: blue; <?php }elseif($es_row5['type']==='24 Hours Shift'){ ?> color: brown; border-color: brown; <?php }elseif($es_row5['type']==='Open Time'){ ?> color: purple; border-color: purple; <?php }else{ ?> color: red; border-color: red; <?php } ?>">
+                    <button type="button" class="btn btn-outline-secondary btn-sm ml-2" data-toggle="modal" data-target="#updateShiftSingleModal" onclick="$('#updateShiftSingleModal').modal('show'); return false;" title="Click to change work shift / schedule..." style="cursor: pointer; font-size: 13px; padding: 3px 8px; font-weight: bold; <?php if(($es_row5['type'] ?? '')==='Regular Shift'){ ?> color: green; border-color: green; <?php }elseif(($es_row5['type'] ?? '')==='Night Shift'){ ?> color: blue; border-color: blue; <?php }elseif(($es_row5['type'] ?? '')==='24 Hours Shift'){ ?> color: brown; border-color: brown; <?php }elseif(($es_row5['type'] ?? '')==='Open Time'){ ?> color: purple; border-color: purple; <?php }else{ ?> color: red; border-color: red; <?php } ?>">
                       <i class="fa fa-pencil-square-o"></i> ( <?php echo $es_row5 ? htmlspecialchars($es_row5['shift_name']) : 'N/A'; ?> - <?php echo $es_row5 ? htmlspecialchars($es_row5['type']) : 'N/A'; ?> )
                     </button>
                   </div>
@@ -124,12 +126,12 @@
                   <?php if ($has_leave_credits) { ?>
                     <a href="javascript:void(0);" id="btnOpenCertModal" class="btn btn-info" style="color: white; margin-left: 2px;" title="Leave Credit Certification" data-toggle="modal" data-target="#certModal" onclick="$('#certModal').modal('show'); return false;"><i class="fa fa-certificate"></i></a>
                   <?php } ?>
-                <a class="btn btn-info" style="color: white;" title="Print personnel data sheet..." href="printPersonnelDataSheet_detailed.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
+                <a class="btn btn-info" style="color: white;" title="Print personnel data sheet..." href="printPersonnelDataSheet_detailed.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
                 </div>
                 
                 <div class="col-lg-12" style="margin-top: 12px;">
-                <a class="btn btn-primary" style="color: white;" href="add_educ_bg_modal.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"><i class="fa fa-plus"></i> EDUCATIONAL BACKGROUND</a>
-                <a class="btn btn-info" style="color: white;" title="Print personnel's Educational Background..." href="printPersonnelDataSheet_detailed_EB.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a> 
+                <a class="btn btn-primary" style="color: white;" href="add_educ_bg_modal.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"><i class="fa fa-plus"></i> EDUCATIONAL BACKGROUND</a>
+                <a class="btn btn-info" style="color: white;" title="Print personnel's Educational Background..." href="printPersonnelDataSheet_detailed_EB.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
                 </div>
  
                         

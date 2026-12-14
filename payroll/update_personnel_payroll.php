@@ -163,7 +163,7 @@ try {
     // Log the update
     $audit_log = $conn->prepare("
         INSERT INTO pr_tbl_payroll_audit_log 
-            (run_id, action_type, table_name, record_id, performed_by, action_details, performed_at)
+            (run_id, action_type, table_name, record_id, performed_by, new_value, performed_at)
         VALUES 
             (:run_id, 'update', 'pr_tbl_payroll_run_details', :record_id, :user_id, :details, NOW())
     ");

@@ -13,7 +13,7 @@ if (!defined('ESS_PRINT')) include('session.php');
 require_once __DIR__ . '/dtr_day_status.php';
 //error_reporting(0);
 
-$get_RFTag_id = $_GET['RFTag_id'];
+$get_RFTag_id = $_GET['RFTag_id'] ?? '';
 if (empty($_GET['dateFrom'])) {
     $_GET['dateFrom'] = date('Y-m');
 }
@@ -123,10 +123,12 @@ include('header_print.php');
         $studData_query = $conn->prepare('SELECT * FROM personnels WHERE personnel_id=?');
         $studData_query->execute([$pid]);
     } else {
+    if (trim((string)($_GET['RFTag_id'] ?? '')) === '') { exit('A personnel identifier is required.'); }
     $studData_query = $conn->prepare("SELECT * FROM personnels WHERE RFTag_id = :RFTag_id OR biometric_id = :bio_id");
     $studData_query->execute(['RFTag_id' => $_GET['RFTag_id'], 'bio_id' => $_GET['RFTag_id']]);
     }
     $studData_row = $studData_query->fetch();
+    if (!$studData_row) { exit('No matching personnel record for this DTR.'); }
 
     $grandTotalamLateMin = 0;
     $grandTotalpmLateMin = 0;

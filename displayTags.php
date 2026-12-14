@@ -40,6 +40,9 @@ if(get_client_ip()=="::1" || get_client_ip()=="127.0.0.1")
 
 $cc_query = $conn->query("SELECT * FROM client_computer WHERE ipAddress='$machine_ip'");
 $cc_row = $cc_query->fetch();
+if (!$cc_row) {
+    return;
+}
 
  
 
@@ -81,6 +84,7 @@ $conn->query("UPDATE client_computer SET announcement_img=0 WHERE ipAddress='$ma
 }
 
 $si_row = $slide_img_query->fetch();
+if (empty($si_row['img'])) { return; }
 ?> 
 
 <div style="float: left; width: 85%; height: 61%; margin-top: 0px;" class="polaroid">
@@ -108,6 +112,7 @@ $log_id_query = $conn->query("SELECT log_id FROM personnel_logs WHERE (logDate='
 if($log_id_query->rowCount()>0){
 
 $liq_row=$log_id_query->fetch();
+if (!$liq_row) { return; }
 
 $displayLog_query = $conn->query("SELECT logTime, logFlow, log_id, RFTag_id, img, lname, fname, mname, suffix FROM personnel_logs WHERE log_id='$liq_row[log_id]' AND (logDate='$currentDateDisplay' OR logDate='$currentDateDisplayMdy') AND client_ip='$machine_ip' AND remarks='' ORDER BY log_id DESC");
 
@@ -157,9 +162,9 @@ while($dpLog_row=$displayLog_query->fetch())
         $studData_query = $conn->query("SELECT * FROM personnels WHERE RFTag_id='$RFTag_id'");
         $sd_row=$studData_query->fetch();
         
-        $do_idxx=$sd_row['do_id'];
+        $do_idxx = $sd_row['do_id'] ?? null;
         
-        $bday=$sd_row['bdMM'].'/'.$sd_row['bdDD'];
+        $bday = $sd_row ? $sd_row['bdMM'].'/'.$sd_row['bdDD'] : '';
         if($bdChecker==$bday)
         {
             $bdayGreeting='Display';

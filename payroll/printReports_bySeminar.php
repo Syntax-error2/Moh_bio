@@ -8,32 +8,12 @@
    include('header.php');
    
     
-    if(isset($_POST['dateFilter'])){
-    
-    //2019-10-03
-    $selectedMM=substr($_POST['dateFrom'], 5,2);
-    $selectedDD=substr($_POST['dateFrom'], 8,2);
-    $selectedYYYY=substr($_POST['dateFrom'], 0,4);
-    $dateFrom=$selectedMM.'/'.$selectedDD.'/'.$selectedYYYY;
-    $selected_date_from=$selectedYYYY."-".$selectedMM."-".$selectedDD;
-    
-    $selectedMMx=substr($_POST['dateTo'], 5,2);
-    $selectedDDx=substr($_POST['dateTo'], 8,2);
-    $selectedYYYYx=substr($_POST['dateTo'], 0,4);
-    $dateTo=$selectedMMx.'/'.$selectedDDx.'/'.$selectedYYYYx;
-    $selected_date_to=$selectedYYYYx."-".$selectedMMx."-".$selectedDDx;
-    
-    }else{
-        
-    $dateFrom=date('m/d/Y');
-    $selected_date_from=date('m/d/Y');
-    
-    $dateTo=date('m/d/Y');
-    $selected_date_to=date('m/d/Y');
-    
-    }  
-    
-   ?>
+    $dateFrom = $selected_date_from = $_POST['dateFrom'] ?? date('Y-m-d');
+    $dateTo = $selected_date_to = $_POST['dateTo'] ?? date('Y-m-d');
+    foreach ([$dateFrom, $dateTo] as $date) {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) { exit('Choose a valid seminar date range.'); }
+    }
+?>
   
   <body>
   
@@ -159,7 +139,7 @@
                                 <?php
                                 
                                 //$printSeminarData_query = $conn->query("SELECT personnel_id, seminar_title, seminar_desc, seminar_venue, event_date, event_date_to FROM personnel_seminars WHERE event_date BETWEEN '$dateFrom' AND '$dateTo' ORDER BY ps_id ASC") ;
-                                $printSeminarData_query = $conn->prepare("SELECT personnel_id, seminar_title, seminar_desc, seminar_venue, event_date FROM personnel_seminars WHERE event_date BETWEEN ? AND ? ORDER BY ps_id ASC");
+                                $printSeminarData_query = $conn->prepare("SELECT personnel_id, seminar_title, seminar_desc, seminar_venue, event_date, event_date_to FROM personnel_seminars WHERE STR_TO_DATE(event_date, IF(event_date LIKE '%/%', '%m/%d/%Y', '%Y-%m-%d')) BETWEEN ? AND ? ORDER BY ps_id ASC");
                                 $printSeminarData_query->execute([$dateFrom, $dateTo]);
                                 while($printSD_row=$printSeminarData_query->fetch()){  
                                 
@@ -190,7 +170,7 @@
                             <td><?php echo $printSD_row['seminar_title']; ?></td>
                             <td><?php echo $printSD_row['seminar_desc']; ?></td>
                             <td><?php echo $printSD_row['seminar_venue']; ?></td>
-                            <td><?php echo $printSD_row['event_date']; ?> <?php //echo $printSD_row['event_date_to']; ?></td>
+                            <td><?php echo $printSD_row['event_date']; ?> <?php if (!empty($printSD_row['event_date_to']) && $printSD_row['event_date_to'] !== $printSD_row['event_date']) { echo ' - ' . htmlspecialchars($printSD_row['event_date_to']); } ?></td>
                             </tr> 
                              <?php } ?>
                            

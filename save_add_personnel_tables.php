@@ -105,11 +105,20 @@ window.location='list_personnel_individual_details_EB.php?dept=<?php echo $_GET[
 //EMPLOYEE SEMINARS
 if(isset($_POST['update_seminar']))
 {       
-        $dateFrom=substr($_POST['sem_date_from'], 5,2).'/'.substr($_POST['sem_date_from'], 8,2).'/'.substr($_POST['sem_date_from'], 0,4);
-        $dateTo=substr($_POST['sem_date_to'], 5,2).'/'.substr($_POST['sem_date_to'], 8,2).'/'.substr($_POST['sem_date_to'], 0,4);
-         
-        
-        $conn->query("UPDATE personnel_seminars SET seminar_title='$_POST[purpose_title]', seminar_desc='$_POST[description]', seminar_venue='$_POST[location_venue]', event_date='$dateFrom', event_date_to='$dateTo' WHERE ps_id='$_POST[ps_id]'");
+        $seminarDate = static function ($value) {
+        $value = trim($value);
+        foreach (['m/d/Y', 'Y-m-d'] as $format) {
+            $date = DateTimeImmutable::createFromFormat('!' . $format, $value);
+            if ($date && $date->format($format) === $value) {
+                return $date->format('m/d/Y');
+            }
+        }
+        exit('Enter the seminar date as MM/DD/YYYY or YYYY-MM-DD.');
+    };
+    $dateFrom = $seminarDate($_POST['sem_date_from'] ?? '');
+    $dateTo = empty($_POST['sem_date_to']) ? null : $seminarDate($_POST['sem_date_to']);
+    $stmt = $conn->prepare('UPDATE personnel_seminars SET seminar_title=?, seminar_desc=?, seminar_venue=?, event_date=?, event_date_to=? WHERE ps_id=?');
+    $stmt->execute([$_POST['purpose_title'], $_POST['description'], $_POST['location_venue'], $dateFrom, $dateTo, $_POST['ps_id']]);
         
         ?>
           

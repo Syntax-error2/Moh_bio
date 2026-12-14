@@ -10,13 +10,14 @@ include('dbcon.php');
 
 if(isset($_POST['leave_application']))
 {
-    $lap_code=$_POST['lap_code'];
+    $lap_code = trim($_POST['lap_code'] ?? '');
+    if ($lap_code === '') { exit('Leave code required.'); }
     $application_date=date('m/d/Y');
     $leave_type=$_POST['leave_type']; 
     $leave_type_desc=$_POST['leave_type_desc']; 
  
-    $lap_insert_stmt = $conn->prepare("INSERT INTO leave_applicants(lap_code, application_date, leave_type, leave_type_desc, applicant_id, do_id, noted_by_id, approved_by_id, status)
-    VALUES(:lap_code, :application_date, :leave_type, :leave_type_desc, :applicant_id, :do_id, 0, 0, 'Pending')");
+    $lap_insert_stmt = $conn->prepare("INSERT INTO leave_applicants(leave_code, application_date, leave_type, leave_type_desc, applicant_id, do_id, noted_by_id, approved_by, status, substitute_id, numDays, is_special)
+    VALUES(:lap_code, :application_date, :leave_type, :leave_type_desc, :applicant_id, :do_id, 0, 0, 'Pending', 0, 0, 0)");
     $lap_insert_stmt->execute([
         ':lap_code' => $lap_code,
         ':application_date' => $application_date,
@@ -39,12 +40,13 @@ window.location='list_leave.php?cw=list_leave';
 
 if(isset($_POST['updateLAP']))
 {
-    $lap_code=$_POST['lap_code'];
+    $lap_code = trim($_POST['lap_code'] ?? '');
+    if ($lap_code === '') { exit('Leave code required.'); }
     $application_date=date('m/d/Y');
     $leave_type=$_POST['leave_type']; 
     $leave_type_desc=$_POST['leave_type_desc']; 
  
-    $lap_update_stmt = $conn->prepare("UPDATE leave_applicants SET application_date = :application_date, leave_type = :leave_type, leave_type_desc = :leave_type_desc, noted_by_id = 0, approved_by_id = 0, status = 'Pending' WHERE lap_code = :lap_code");
+    $lap_update_stmt = $conn->prepare("UPDATE leave_applicants SET application_date = :application_date, leave_type = :leave_type, leave_type_desc = :leave_type_desc, noted_by_id = 0, approved_by = 0, status = 'Pending' WHERE leave_code = :lap_code AND application_date IS NOT NULL");
     $lap_update_stmt->execute([
         ':application_date' => $application_date,
         ':leave_type' => $leave_type,
@@ -66,25 +68,28 @@ window.location='list_leave.php?cw=list_leave';
 
 if(isset($_POST['updateNotedLAP']))
 {
-    $lap_code=$_POST['lap_code'];
+    $lap_code = trim($_POST['lap_code'] ?? '');
+    if ($lap_code === '') { exit('Leave code required.'); }
     $noted_by_id=$_POST['noted_by_id'];
     
         if($noted_by_id>0){
-        $noted_stmt = $conn->prepare("UPDATE leave_applicants SET noted_by_id = :noted_by_id WHERE lap_code = :lap_code");
+        $noted_stmt = $conn->prepare("UPDATE leave_applicants SET noted_by_id = :noted_by_id WHERE leave_code = :lap_code AND application_date IS NOT NULL");
         $noted_stmt->execute([':noted_by_id' => $noted_by_id, ':lap_code' => $lap_code]);
         }else{
-        $noted_reset_stmt = $conn->prepare("UPDATE leave_applicants SET noted_by_id = :noted_by_id, approved_by_id = 0, status = 'Pending' WHERE lap_code = :lap_code");
+        $noted_reset_stmt = $conn->prepare("UPDATE leave_applicants SET noted_by_id = :noted_by_id, approved_by = 0, status = 'Pending' WHERE leave_code = :lap_code AND application_date IS NOT NULL");
         $noted_reset_stmt->execute([':noted_by_id' => $noted_by_id, ':lap_code' => $lap_code]);
         
-        $LAPData_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE lap_code = :lap_code");
+        $LAPData_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE leave_code = :lap_code AND application_date IS NOT NULL");
         $LAPData_stmt->execute([':lap_code' => $lap_code]);
         $LAPData_query = $LAPData_stmt;
         $lapdq_row=$LAPData_query->fetch();
+        if (!$lapdq_row) { exit('Leave or personnel record not found.'); }
         
         $perData_stmt = $conn->prepare("SELECT * FROM personnels WHERE personnel_id = :personnel_id");
         $perData_stmt->execute([':personnel_id' => $lapdq_row['applicant_id']]);
         $perData_query = $perData_stmt;
         $pdq_row=$perData_query->fetch();
+        if (!$pdq_row) { exit('Leave or personnel record not found.'); }
         
         $lapNoD_stmt = $conn->prepare("SELECT * FROM lap_dates WHERE lap_code = :lap_code ORDER BY leave_date_mm, leave_date_dd, leave_date_yyyy ASC");
         $lapNoD_stmt->execute([':lap_code' => $lap_code]);
@@ -117,23 +122,26 @@ window.location='list_leave.php?cw=list_leave';
 
 if(isset($_POST['updateApprovedLAP']))
 {
-    $lap_code=$_POST['lap_code'];
+    $lap_code = trim($_POST['lap_code'] ?? '');
+    if ($lap_code === '') { exit('Leave code required.'); }
     $approved_by_id=$_POST['approved_by_id'];
     
     if($approved_by_id>0){
-        $approved_stmt = $conn->prepare("UPDATE leave_applicants SET approved_by_id = :approved_by_id, status = 'Approved' WHERE lap_code = :lap_code");
+        $approved_stmt = $conn->prepare("UPDATE leave_applicants SET approved_by = :approved_by_id, status = 'Approved' WHERE leave_code = :lap_code AND application_date IS NOT NULL");
         $approved_stmt->execute([':approved_by_id' => $approved_by_id, ':lap_code' => $lap_code]);
         
         
-        $LAPData_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE lap_code = :lap_code");
+        $LAPData_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE leave_code = :lap_code AND application_date IS NOT NULL");
         $LAPData_stmt->execute([':lap_code' => $lap_code]);
         $LAPData_query = $LAPData_stmt;
         $lapdq_row=$LAPData_query->fetch();
+        if (!$lapdq_row) { exit('Leave or personnel record not found.'); }
         
         $perData_stmt = $conn->prepare("SELECT * FROM personnels WHERE personnel_id = :personnel_id");
         $perData_stmt->execute([':personnel_id' => $lapdq_row['applicant_id']]);
         $perData_query = $perData_stmt;
         $pdq_row=$perData_query->fetch();
+        if (!$pdq_row) { exit('Leave or personnel record not found.'); }
         
         $lapNoD_stmt = $conn->prepare("SELECT * FROM lap_dates WHERE lap_code = :lap_code ORDER BY leave_date_mm, leave_date_dd, leave_date_yyyy ASC");
         $lapNoD_stmt->execute([':lap_code' => $lap_code]);
@@ -210,18 +218,20 @@ if(isset($_POST['updateApprovedLAP']))
         
     }else{
         
-        $pending_stmt = $conn->prepare("UPDATE leave_applicants SET approved_by_id = :approved_by_id, status = 'Pending' WHERE lap_code = :lap_code");
+        $pending_stmt = $conn->prepare("UPDATE leave_applicants SET approved_by = :approved_by_id, status = 'Pending' WHERE leave_code = :lap_code AND application_date IS NOT NULL");
         $pending_stmt->execute([':approved_by_id' => $approved_by_id, ':lap_code' => $lap_code]);
         
-        $LAPData_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE lap_code = :lap_code");
+        $LAPData_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE leave_code = :lap_code AND application_date IS NOT NULL");
         $LAPData_stmt->execute([':lap_code' => $lap_code]);
         $LAPData_query = $LAPData_stmt;
         $lapdq_row=$LAPData_query->fetch();
+        if (!$lapdq_row) { exit('Leave or personnel record not found.'); }
         
         $perData_stmt = $conn->prepare("SELECT * FROM personnels WHERE personnel_id = :personnel_id");
         $perData_stmt->execute([':personnel_id' => $lapdq_row['applicant_id']]);
         $perData_query = $perData_stmt;
         $pdq_row=$perData_query->fetch();
+        if (!$pdq_row) { exit('Leave or personnel record not found.'); }
         
         $lapNoD_stmt = $conn->prepare("SELECT * FROM lap_dates WHERE lap_code = :lap_code ORDER BY leave_date_mm, leave_date_dd, leave_date_yyyy ASC");
         $lapNoD_stmt->execute([':lap_code' => $lap_code]);
@@ -307,9 +317,10 @@ window.location='home.php';
 
 if(isset($_POST['deleteLAP']))
 {   
-    $lap_code=$_POST['lap_code']; 
+    $lap_code = trim($_POST['lap_code'] ?? '');
+    if ($lap_code === '') { exit('Leave code required.'); }
     
-    $delete_lap_stmt = $conn->prepare("DELETE FROM leave_applicants WHERE lap_code = :lap_code");
+    $delete_lap_stmt = $conn->prepare("DELETE FROM leave_applicants WHERE leave_code = :lap_code AND application_date IS NOT NULL");
     $delete_lap_stmt->execute([':lap_code' => $lap_code]);
 ?>
 
@@ -325,7 +336,8 @@ window.location='list_leave.php?cw=list_leave';
 
 if(isset($_POST['addLAPDate']))
 {
-    $lap_code=$_POST['lap_code'];
+    $lap_code = trim($_POST['lap_code'] ?? '');
+    if ($lap_code === '') { exit('Leave code required.'); }
     
     $leave_date_mm=substr($_POST['leave_date'], 5,2);
     $leave_date_dd=substr($_POST['leave_date'], 8,2);

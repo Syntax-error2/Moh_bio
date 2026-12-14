@@ -762,7 +762,7 @@ if(isset($_POST['updateTravel'])){
     $stmt_pl->execute([$log_remarks, $travel_code]);
 
     if(isset($_POST['add_201_sr'])) {
-        $chk_sem = $conn->prepare("SELECT seminar_id FROM personnel_seminars WHERE entry_type=?");
+        $chk_sem = $conn->prepare("SELECT ps_id FROM personnel_seminars WHERE entry_type=?");
         $chk_sem->execute([$travel_code]);
         if(!$chk_sem->fetch()) {
             $pot = $conn->prepare("SELECT personnel_id, travel_date FROM personnel_official_travel_logs WHERE travel_code=?");

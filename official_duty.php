@@ -874,13 +874,11 @@ function personnelHasLeaveCredits($conn, $staff_row)
             return true;
         }
 
-        try {
-            $chk_apps2 = $conn->prepare("SELECT lap_id FROM leave_applicants WHERE personnel_id = ? LIMIT 1");
-            $chk_apps2->execute([$pid]);
-            if ($chk_apps2->fetch()) {
-                return true;
-            }
-        } catch (Exception $e) {}
+        $chk_apps2 = $conn->prepare('SELECT id FROM leave_applications WHERE personnel_id = ? LIMIT 1');
+        $chk_apps2->execute([$pid]);
+        if ($chk_apps2->fetchColumn()) {
+            return true;
+        }
     }
 
     return false;

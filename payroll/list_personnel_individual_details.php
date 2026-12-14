@@ -12,7 +12,7 @@
   <?php
   
  
-  $get_dept=$_GET['dept'];
+  $get_dept=$_GET['dept'] ?? '';
   
   if(isset($_POST['filterPosition'])){
   $filterPosition=$_POST['filter'];
@@ -31,8 +31,10 @@
     <?php include('navbar_header.php'); ?>
     
     <?php
-    $staff_query = $conn->query("SELECT * FROM personnels WHERE personnel_id='$_GET[personnel_id]'");
+    $staff_query = $conn->prepare('SELECT * FROM personnels WHERE personnel_id = ?');
+    $staff_query->execute([$_GET['personnel_id'] ?? null]);
     $staff_row = $staff_query->fetch();
+    if (!$staff_row) { exit('Personnel record not found.'); }
     
     $emp_stat_query5 = $conn->query("SELECT * from shifts WHERE shift_id='$staff_row[shift_id]'");
     $es_row5=$emp_stat_query5->fetch();
@@ -44,7 +46,7 @@
             <li style="color: blue"><strong style="margin-right: 4px;"><?php echo $schoolName; ?> | </strong></li>
             <li class="breadcrumb-item"><a href="home.php">Home</a></li>
             <?php if(($session_access == 'Administrator' || $session_access == 'Admin')) { ?>
-            <li class="breadcrumb-item"><a href="list_personnel.php?dept=<?php echo $_GET['dept']; ?>">List of Personnel</a></li>
+            <li class="breadcrumb-item"><a href="list_personnel.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>">List of Personnel</a></li>
             <?php } ?>
             <li class="breadcrumb-item active">Personnel Profile</li>
           </ul>
@@ -79,7 +81,7 @@
                                         
                                     echo $staff_row['fname']." ".substr($staff_row['mname'], 0,1).". ".$staff_row['lname']." ".$staff_row['suffix'];
                                     
-                                    } ?> <small style="<?php if($es_row5['type'] == 'Regular Shift'){ ?> color: green; <?php }elseif($es_row5['type'] == 'Night Shift'){ ?> color: blue; <?php }elseif($es_row5['type'] == '24 Hours Shift'){ ?> color: brown; <?php }elseif($es_row5['type'] == 'Open Time'){ ?> color: purple; <?php }else{ ?> color: red; <?php } ?>">( <?php echo $es_row5 ? $es_row5['shift_name'] : 'N/A'; ?> - <?php echo $es_row5 ? $es_row5['type'] : 'N/A'; ?> )</small>
+                                    } ?> <small style="<?php if(($es_row5['type'] ?? '') == 'Regular Shift'){ ?> color: green; <?php }elseif(($es_row5['type'] ?? '') == 'Night Shift'){ ?> color: blue; <?php }elseif(($es_row5['type'] ?? '') == '24 Hours Shift'){ ?> color: brown; <?php }elseif(($es_row5['type'] ?? '') == 'Open Time'){ ?> color: purple; <?php }else{ ?> color: red; <?php } ?>">( <?php echo $es_row5 ? $es_row5['shift_name'] : 'N/A'; ?> - <?php echo $es_row5 ? $es_row5['type'] : 'N/A'; ?> )</small>
                                     
                   </h4>
                   </a>
@@ -93,11 +95,11 @@
                  
                 
                 <div class="col-lg-12 mt-2 mb-2">
-                <a class="btn btn-primary" style="color: white; font-weight: bold;" href="list_personnel_individual_details.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PERSONNEL PROFILE</a>
-                <a class="btn btn-outline-primary" href="list_personnel_income.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> INCOME</a>
-                <a class="btn btn-outline-primary" href="list_personnel_deductions.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> DEDUCTIONS</a> 
-                <a class="btn btn-outline-primary" href="../list_personnel_individual_details_SR.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PAY HISTORY</a>
-                <a class="btn btn-info" style="color: white;" title="Print personnel data sheet..." href="../printPersonnelDataSheet_detailed.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
+                <a class="btn btn-primary" style="color: white; font-weight: bold;" href="list_personnel_individual_details.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PERSONNEL PROFILE</a>
+                <a class="btn btn-outline-primary" href="list_personnel_income.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> INCOME</a>
+                <a class="btn btn-outline-primary" href="list_personnel_deductions.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> DEDUCTIONS</a>
+                <a class="btn btn-outline-primary" href="../list_personnel_individual_details_SR.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PAY HISTORY</a>
+                <a class="btn btn-info" style="color: white;" title="Print personnel data sheet..." href="../printPersonnelDataSheet_detailed.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? 'All', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
                 </div>      
                 
                     <div class="col-lg-12 mt-4 mb-4">
@@ -184,8 +186,6 @@
                        $emp_stat_query4 = $conn->query("SELECT * from emp_status WHERE empStat_id='$staff_row[empStat_id]'");
                        $es_row4=$emp_stat_query4->fetch();
                        
-                       $salary_query = $conn->query("SELECT salary from service_record WHERE personnel_id='$_GET[personnel_id]' ORDER BY sr_id DESC");
-                       $salary_row=$salary_query->fetch();
                        
                        /*$serv_date_from_query = $conn->query("SELECT serv_date_from from service_record WHERE personnel_id='$_GET[personnel_id]' ORDER BY sr_id DESC");
                        $serv_date_from_row=$serv_date_from_query->fetch(); */

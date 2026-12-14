@@ -6,7 +6,7 @@ include('session.php');
 require_once __DIR__ . '/dtr_day_status.php';
 //error_reporting(0);
 
-$get_RFTag_id = $_GET['RFTag_id'];
+$get_RFTag_id = $_GET['RFTag_id'] ?? '';
 $selectedMM = substr($_GET['dateFrom'], 5, 2);
 $selectedYYYY = substr($_GET['dateFrom'], 0, 4);
 $grandTotalWorkedSec = 0;
@@ -109,8 +109,11 @@ include('header_print.php');
 
 
     <?php
-    $studData_query = $conn->query("select * FROM personnels WHERE RFTag_id='$get_RFTag_id'");
+    if (trim((string)($_GET['RFTag_id'] ?? '')) === '') { exit('A personnel identifier is required.'); }
+    $studData_query = $conn->prepare('SELECT * FROM personnels WHERE RFTag_id = ?');
+    $studData_query->execute([$get_RFTag_id]);
     $studData_row = $studData_query->fetch();
+    if (!$studData_row) { exit('No matching personnel record for this DTR.'); }
 
 
 
@@ -128,7 +131,7 @@ include('header_print.php');
                 <strong><?php
                         $emp_stat_query = $conn->query("select * from emp_status WHERE empStat_id='$studData_row[empStat_id]'");
                         $es_row = $emp_stat_query->fetch();
-                        echo strtoupper($es_row['emp_stat_name']); ?></strong><br />
+                        echo strtoupper($es_row['emp_stat_name'] ?? ''); ?></strong><br />
                 <small>Employment Status</small>
             </td>
 
@@ -136,7 +139,7 @@ include('header_print.php');
                 <strong><?php
                         $emp_stat_query = $conn->query("select * from dept_offices WHERE do_id='$studData_row[do_id]'");
                         $es_row = $emp_stat_query->fetch();
-                        echo strtoupper($es_row['dept_office_name']); ?></strong><br />
+                        echo strtoupper($es_row['dept_office_name'] ?? ''); ?></strong><br />
                 <small>Department / Office</small>
             </td>
 

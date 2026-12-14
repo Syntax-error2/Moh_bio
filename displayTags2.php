@@ -57,6 +57,9 @@ $displayLog_query = $conn->query("SELECT * FROM personnel_logs WHERE (logDate='$
 
 $cc_query = $conn->query("select * from client_computer WHERE ipAddress='$machine_ip'");
 $cc_row = $cc_query->fetch();
+if (!$cc_row) {
+    return;
+}
 
 if($cc_row['display_time']==15){
 
@@ -94,7 +97,7 @@ while($dpLog_row=$displayLog_query->fetch())
         $studData_query = $conn->query("SELECT * FROM personnels WHERE lname='$dpLog_row[lname]' AND fname='$dpLog_row[fname]' AND mname='$dpLog_row[mname]'");
         $sd_row=$studData_query->fetch();
         
-        $bday=$sd_row['bdMM'].'-'.$sd_row['bdDD'];
+        $bday = $sd_row ? $sd_row['bdMM'].'-'.$sd_row['bdDD'] : '';
         if($bdChecker==$bday)
         {
             $bdayGreeting2='Display';
@@ -125,7 +128,7 @@ while($dpLog_row=$displayLog_query->fetch())
         $studData_query = $conn->query("SELECT * FROM personnels WHERE lname='$dpLog_row[lname]' AND fname='$dpLog_row[fname]' AND mname='$dpLog_row[mname]'");
         $sd_row=$studData_query->fetch();
         
-        $bday=$sd_row['bdMM'].'-'.$sd_row['bdDD'];
+        $bday = $sd_row ? $sd_row['bdMM'].'-'.$sd_row['bdDD'] : '';
         if($bdChecker==$bday)
         {
             $bdayGreeting3='Display';
@@ -156,7 +159,7 @@ while($dpLog_row=$displayLog_query->fetch())
         $sd_row=$studData_query->fetch();
         
         if(!empty($sd_row)){
-            $bday=$sd_row['bdMM'].'-'.$sd_row['bdDD'];
+            $bday = $sd_row ? $sd_row['bdMM'].'-'.$sd_row['bdDD'] : '';
             if($bdChecker==$bday)
             {
                 $bdayGreeting4='Display';
@@ -204,7 +207,7 @@ while($dpLog_row=$displayLog_query->fetch())
         $studData_query = $conn->query("SELECT * FROM personnels WHERE lname='$dpLog_row[lname]' AND fname='$dpLog_row[fname]' AND mname='$dpLog_row[mname]'");
         $sd_row=$studData_query->fetch();
         
-        $bday=$sd_row['bdMM'].'-'.$sd_row['bdDD'];
+        $bday = $sd_row ? $sd_row['bdMM'].'-'.$sd_row['bdDD'] : '';
         if($bdChecker==$bday)
         {
             $bdayGreeting2='Display';
@@ -234,7 +237,7 @@ while($dpLog_row=$displayLog_query->fetch())
         $studData_query = $conn->query("SELECT * FROM personnels WHERE lname='$dpLog_row[lname]' AND fname='$dpLog_row[fname]' AND mname='$dpLog_row[mname]'");
         $sd_row=$studData_query->fetch();
         
-        $bday=$sd_row['bdMM'].'-'.$sd_row['bdDD'];
+        $bday = $sd_row ? $sd_row['bdMM'].'-'.$sd_row['bdDD'] : '';
         if($bdChecker==$bday)
         {
             $bdayGreeting3='Display';
@@ -267,7 +270,7 @@ while($dpLog_row=$displayLog_query->fetch())
         $studData_query = $conn->query("SELECT * FROM personnels WHERE lname='$dpLog_row[lname]' AND fname='$dpLog_row[fname]' AND mname='$dpLog_row[mname]'");
         $sd_row=$studData_query->fetch();
         
-        $bday=$sd_row['bdMM'].'-'.$sd_row['bdDD'];
+        $bday = $sd_row ? $sd_row['bdMM'].'-'.$sd_row['bdDD'] : '';
         if($bdChecker==$bday)
         {
             $bdayGreeting4='Display';

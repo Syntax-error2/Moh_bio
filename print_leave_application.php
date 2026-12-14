@@ -20,12 +20,11 @@ if (!$leave_application_id) {
 // Fetch leave application data
 try {
     $stmt = $conn->prepare("SELECT la.*, 
-        CONCAT(p.lastname, ', ', p.firstname, ' ', COALESCE(p.middlename, '')) as full_name,
-        d.designation_name,
-        p.personnel_id
+        CONCAT_WS(' ', CONCAT_WS(', ', p.lname, p.fname), NULLIF(p.mname, '')) AS full_name,
+        d.des_name AS designation_name
         FROM leave_applications la
         LEFT JOIN personnels p ON la.personnel_id = p.personnel_id
-        LEFT JOIN designation d ON p.designation_id = d.designation_id
+        LEFT JOIN designation d ON p.des_id = d.des_id
         WHERE la.id = :id");
     $stmt->bindParam(':id', $leave_application_id);
     $stmt->execute();
@@ -220,7 +219,7 @@ function formatDate($date) {
         </tr>
         <tr>
             <td class="label-cell">POSITION</td>
-            <td class="value-cell"><?php echo htmlspecialchars($app['designation_name']); ?></td>
+            <td class="value-cell"><?php echo htmlspecialchars($app['designation_name'] ?? ''); ?></td>
         </tr>
     </table>
 

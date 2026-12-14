@@ -15,6 +15,7 @@ $personnel_id = $_GET['personnel_id'] ?? '';
   $staff_stmt->execute([':personnel_id' => $personnel_id]);
   $staff_query = $staff_stmt;
   $staff_row = $staff_query->fetch();
+  if (!$staff_row) { exit('Personnel record not found.'); }
 
     
 include('header_print.php');
@@ -39,10 +40,7 @@ include('header_print.php');
 <hr />
 
 <?php
-$studData_stmt = $conn->prepare("SELECT * FROM personnels WHERE personnel_id = :personnel_id");
-$studData_stmt->execute([':personnel_id' => $personnel_id]);
-$studData_query = $studData_stmt;
-$studData_row=$studData_query->fetch();
+$studData_row = $staff_row;
 
 ?>
  
@@ -154,8 +152,8 @@ $studData_row=$studData_query->fetch();
                            
                           <tr>
                         
-                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row['dept_office_name']; ?></td>
-                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row2['des_name']; ?></td>
+                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row['dept_office_name'] ?? ''; ?></td>
+                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row2['des_name'] ?? ''; ?></td>
                           </tr>
                           
                           <tr>
@@ -167,8 +165,8 @@ $studData_row=$studData_query->fetch();
                           <tr><td colspan="4" style="font-size: smaller; padding: 8px; border: none;"></td></tr>
                           
                           <tr>
-                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><strong style="font-weight: bolder;"><?php echo $es_row3['gass_name']; ?></strong>/<?php echo $es_row3['step']; ?> | <strong style="font-weight: bolder;"><?php echo $es_row3['level']; ?></strong> | <strong style="font-weight: bolder;"><?php echo $es_row3['ratePerDay']; ?></strong></td>
-                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><strong style="font-weight: bolder;"><?php echo $es_row4['emp_stat_name']; ?></strong> | <strong style="font-weight: bolder;"><?php echo $es_row4['position_class']; ?></strong> | <strong style="font-weight: bolder;"><?php echo $es_row4['status']; ?></strong></td>
+                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><strong style="font-weight: bolder;"><?php echo $es_row3['gass_name'] ?? ''; ?></strong>/<?php echo $es_row3['step'] ?? ''; ?> | <strong style="font-weight: bolder;"><?php echo $es_row3['level'] ?? ''; ?></strong> | <strong style="font-weight: bolder;"><?php echo $es_row3['ratePerDay'] ?? ''; ?></strong></td>
+                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><strong style="font-weight: bolder;"><?php echo $es_row4['emp_stat_name'] ?? ''; ?></strong> | <strong style="font-weight: bolder;"><?php echo $es_row4['position_class'] ?? ''; ?></strong> | <strong style="font-weight: bolder;"><?php echo $es_row4['status'] ?? ''; ?></strong></td>
                           </tr>
                           
                           <tr>
@@ -351,7 +349,7 @@ $studData_row=$studData_query->fetch();
                         <td><?php echo $ps_row['seminar_title']; ?></td>
                         <td><?php echo $ps_row['seminar_desc']; ?></td>
                         <td><?php echo $ps_row['seminar_venue']; ?></td>
-                        <td><?php echo $ps_row['event_date']; ?></td>
+                        <td><?php echo htmlspecialchars($ps_row['event_date']); if (!empty($ps_row['event_date_to']) && $ps_row['event_date_to'] !== $ps_row['event_date']) { echo ' - ' . htmlspecialchars($ps_row['event_date_to']); } ?></td>
                         </tr> 
                         
                          <?php } ?>

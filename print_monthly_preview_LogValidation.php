@@ -124,9 +124,11 @@ include('header_print.php');
 
 <?php
 
-$studData_query = $conn->prepare("SELECT * FROM personnels WHERE RFTag_id = ?");
+if (trim((string)($_GET['RFTag_id'] ?? '')) === '') { exit('A personnel identifier is required.'); }
+    $studData_query = $conn->prepare("SELECT * FROM personnels WHERE RFTag_id = ?");
 $studData_query->execute([$get_RFTag_id]);
 $studData_row=$studData_query->fetch();
+    if (!$studData_row) { exit('No matching personnel record for this DTR.'); }
 
 
                         if($studData_row['mname']=='')

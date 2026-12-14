@@ -95,14 +95,14 @@ $(document).ready(function() {
                                     ps.seminar_title, 
                                     ps.seminar_desc, 
                                     ps.seminar_venue, 
-                                    ps.event_date,
+                                    ps.event_date, ps.event_date_to,
                                     p.fname,
                                     p.mname,
                                     p.lname,
                                     p.suffix
                                 FROM personnel_seminars ps
                                 INNER JOIN personnels p ON ps.personnel_id = p.personnel_id
-                                WHERE ps.event_date BETWEEN :dateFrom AND :dateTo
+                                WHERE STR_TO_DATE(ps.event_date, IF(ps.event_date LIKE '%/%', '%m/%d/%Y', '%Y-%m-%d')) BETWEEN :dateFrom AND :dateTo
                                 AND (p.separation_date = '' OR p.separation_date = '  /  /    ')
                                 ORDER BY ps.ps_id ASC";
                         
@@ -131,6 +131,9 @@ $(document).ready(function() {
                             
                             // Format date
                             $event_date_formatted = date('F d, Y', strtotime($row['event_date']));
+                            if (!empty($row['event_date_to']) && $row['event_date_to'] !== $row['event_date']) {
+                                $event_date_formatted .= ' - ' . date('F d, Y', strtotime($row['event_date_to']));
+                            }
                             ?>
                             <tr>
                                 <td><?php echo htmlspecialchars($full_name); ?></td>

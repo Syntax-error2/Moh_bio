@@ -46,12 +46,12 @@ include('dbcon.php');
             //save to student logs
             $conn->query("INSERT INTO personnel_logs
             
-            (RFTag_id, img, lname, fname, mname, suffix, gender, do_id, shift_id, logDate, logTime, logFlow, client_ip)
+            (RFTag_id, img, lname, fname, mname, suffix, do_id, shift_id, logDate, logTime, logFlow, client_ip)
             
             VALUES
             
-            ('$_GET[RFTag_id]', '$pl_row[img]', '$pl_row[lname]', '$pl_row[fname]', '$pl_row[mname]', '$pl_row[suffix]', '$pl_row[gender]', '$pl_row[do_id]', '$pl_row[shift_id]', '$pl_row[logDate]', '$_GET[pm_OUT]', 'PM OUT', '$pl_row[client_ip]'),
-            ('$_GET[RFTag_id]', '$pl_row[img]', '$pl_row[lname]', '$pl_row[fname]', '$pl_row[mname]', '$pl_row[suffix]', '$pl_row[gender]', '$pl_row[do_id]', '$pl_row[shift_id]', '$am_in_logDate', '$_GET[am_IN]', 'AM IN', '$pl_row[client_ip]')"); 
+            ('$_GET[RFTag_id]', '$pl_row[img]', '$pl_row[lname]', '$pl_row[fname]', '$pl_row[mname]', '$pl_row[suffix]', '$pl_row[do_id]', '$pl_row[shift_id]', '$pl_row[logDate]', '$_GET[pm_OUT]', 'PM OUT', '$pl_row[client_ip]'),
+            ('$_GET[RFTag_id]', '$pl_row[img]', '$pl_row[lname]', '$pl_row[fname]', '$pl_row[mname]', '$pl_row[suffix]', '$pl_row[do_id]', '$pl_row[shift_id]', '$am_in_logDate', '$_GET[am_IN]', 'AM IN', '$pl_row[client_ip]')");
  
             } }
             

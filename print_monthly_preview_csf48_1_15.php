@@ -92,10 +92,12 @@ include('header_print.php');
         $studData_query = $conn->prepare('SELECT * FROM personnels WHERE personnel_id=?');
         $studData_query->execute([$pid]);
     } else {
+    if (trim((string)($_GET['RFTag_id'] ?? '')) === '') { exit('A personnel identifier is required.'); }
     $studData_query = $conn->prepare("SELECT * FROM personnels WHERE RFTag_id = :RFTag_id OR biometric_id = :bio_id");
     $studData_query->execute(['RFTag_id' => $_GET['RFTag_id'], 'bio_id' => $_GET['RFTag_id']]);
     }
     $studData_row = $studData_query->fetch();
+    if (!$studData_row) { exit('No matching personnel record for this DTR.'); }
 
     $grandTotalamLateMin = 0;
     $grandTotalpmLateMin = 0;

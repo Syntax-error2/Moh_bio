@@ -8,15 +8,13 @@ require_once __DIR__ . '/service_record_salary.php';
 include('session.php');
 
     
-$personnel_id=$_GET['personnel_id']; 
+$personnel_id = $_GET['personnel_id'] ?? null;
 
     $staff_query = $conn->prepare("SELECT * FROM personnels WHERE personnel_id=?");
-    $staff_query->execute([$_GET['personnel_id']]);
+    $staff_query->execute([$personnel_id]);
     $staff_row = $staff_query->fetch();
+  if (!$staff_row) { exit('Personnel record not found.'); }
     
-    $staff_sr_query = $conn->prepare("SELECT * FROM service_record WHERE personnel_id=?");
-    $staff_sr_query->execute([$_GET['personnel_id']]);
-    $staff_sr_row = $staff_sr_query->fetch();
 
     // Default fallback signatory
     $sr_certified_name = 'AIREEN B. VARON';
@@ -257,7 +255,7 @@ $personnel_id=$_GET['personnel_id'];
                             $subjK_ctr=0;
                             
                             $sr_query = $conn->prepare("SELECT * FROM service_record WHERE personnel_id=? ORDER BY sr_id ASC");
-                            $sr_query->execute([$_GET['personnel_id']]);
+                            $sr_query->execute([$personnel_id]);
                             while ($sr_row = $sr_query->fetch())
                             {
                                 ?>

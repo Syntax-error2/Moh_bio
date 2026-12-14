@@ -17,7 +17,7 @@
                                 <h5>Shift:
                                 <?php
                                
-                                   echo $sched_row['gradeLevel']." - ".$sched_row['section'];
+                                   echo htmlspecialchars($_GET['shift'] ?? $sched_row['type'] ?? '');
                                 
                                   ?>
                                 
@@ -86,7 +86,7 @@
                                 <h5>Shift:
                                 <?php
                                
-                                   echo $sched_row['gradeLevel']." - ".$sched_row['section'];
+                                   echo htmlspecialchars($_GET['shift'] ?? $sched_row['type'] ?? '');
                                 
                                   ?>
                                 
@@ -160,7 +160,7 @@
                                 <h5>Shift: <?php echo $_GET['shift']; ?>
                                 <?php
                                
-                                   //echo $sched_row['gradeLevel']." - ".$sched_row['section'];
+                                   //echo htmlspecialchars($_GET['shift'] ?? $sched_row['type'] ?? '');
                                 
                                   ?>
                                 
@@ -489,11 +489,8 @@
                                 <h4>Shift: <?php echo $_GET['shift']; ?></h4>
                               
                               <input name="schedule_id" value="<?php echo $schedule_id; ?>" type="hidden" />
-                              <input type="hidden" name="sched_type" value="<?php echo $sched_row['sched_type']; ?>" />
+                              <input type="hidden" name="sched_type" value="<?php echo $sched_row['type'] ?? ''; ?>" />
                               <input type="hidden" name="day" value="<?php echo $sched_row['day']; ?>" />
-                              <input type="hidden" name="gradeLevel" value="<?php echo $sched_row['gradeLevel']; ?>" />
-                              <input type="hidden" name="strand" value="<?php echo $sched_row['strand']; ?>" />
-                              <input type="hidden" name="section" value="<?php echo $sched_row['section']; ?>" />
                                
                                 </div>
                                 

@@ -103,40 +103,7 @@
                     </tr>
                     </table>
                 
-                <?php
-                error_reporting(0);
-                $pDataAge_query = $conn->query("SELECT personnel_id, bdMM, bdDD, bdYYYY FROM personnels ORDER BY age DESC") ;
-                while($pDA_row=$pDataAge_query->fetch()){
                 
-                if($pDA_row['age']==0){
-                    
-                }else{
-                    
-                    $birthDate = $pDA_row['bdMM'].'/'.$pDA_row['bdDD'].'/'.$pDA_row['bdYYYY'];
-                
-                
-                      //date in mm/dd/yyyy format; or it can be in other formats as well
-                      
-                      //explode the date to get month, day and year
-                      $birthDate = explode("/", $birthDate);
-                      //get age from date or birthdate
-                      $age = (date("md", date("U", mktime(0, 0, 0, $birthDate[0], $birthDate[1], $birthDate[2]))) > date("md")
-                        ? ((date("Y") - $birthDate[2]) - 1)
-                        : (date("Y") - $birthDate[2]));
-                   
-                    if($age<80){
-                        $ageUpdateStmt = $conn->prepare("UPDATE personnels SET age=? WHERE personnel_id=?");
-                        $ageUpdateStmt->execute([$age, $pDA_row['personnel_id']]);
-                    }else{
-                        
-                    }
-                    
-       
-                }
-                
-                
-                }
-                ?>
                 
                 <table style="border: none;">
                 <tr>
@@ -160,22 +127,12 @@
                 <small class="form-text">Status of Appointment</small>
                 <select name="empStat_id" class="form-control">
                 
-                <?php if($empStat_id>0){
-                    $emp_stat2_query = $conn->prepare("SELECT * FROM emp_status WHERE empStat_id=?");
-                    $emp_stat2_query->execute([$empStat_id]);
-                    $es2_row=$emp_stat2_query->fetch();
-                ?>
-                    <option value="<?php echo $es2_row['empStat_id']; ?>" <?php if($es2_row['status']==='Active'){ ?> style="color: green;" <?php }else{ ?> style="color: red;" <?php } ?>><?php echo $es2_row['emp_stat_name']; ?></option>
-                    <option value="0">All</option>
-                <?php }else{ ?>
-                    <option value="0">All</option>
-                <?php } ?>
-                
+                <option value="0">All</option>
                 <?php
                 $emp_stat_query = $conn->query("SELECT * FROM emp_status ORDER BY emp_stat_name ASC");
                 while($es_row=$emp_stat_query->fetch()){
                 ?>
-                <option value="<?php echo $es_row['empStat_id']; ?>" <?php if($es_row['status']==='Active'){ ?> style="color: green;" <?php }else{ ?> style="color: red;" <?php } ?>><?php echo $es_row['emp_stat_name']; ?></option>
+                <option value="<?php echo $es_row['empStat_id']; ?>" <?php if ($empStat_id == $es_row['empStat_id']) echo "selected"; ?> <?php if($es_row['status']==='Active'){ ?> style="color: green;" <?php }else{ ?> style="color: red;" <?php } ?>><?php echo $es_row['emp_stat_name']; ?></option>
                 <?php } ?>
                 </select>
                 
@@ -251,19 +208,20 @@
                       <tbody>
                       <?php
                       
-                      if($empStat_id>0){
-                        
-                        //$printDataAge_query = $conn->query("SELECT personnel_id, lname, fname, mname, suffix, age, do_id, des_id, empStat_id, bdMM, bdDD, bdYYYY FROM personnels WHERE sex='Male' AND (age BETWEEN '$ageFrom' AND '$ageTo') AND ((separation_date IS NULL OR separation_date = '' OR separation_date = '  /  /    ')) AND empStat_id='$empStat_id' ORDER BY age, lname, fname ASC") ;
-                        $printDataAge_query = $conn->prepare("SELECT personnel_id, lname, fname, mname, suffix, age, sex, do_id, des_id, empStat_id, bdMM, bdDD, bdYYYY FROM personnels WHERE (age BETWEEN ? AND ?) AND ((separation_date IS NULL OR separation_date = '' OR separation_date = '  /  /    ')) AND empStat_id=? ORDER BY age, lname, fname ASC");
-                        $printDataAge_query->execute([$ageFrom, $ageTo, $empStat_id]);
-                      
-                      }else{
-                        
-                        //$printDataAge_query = $conn->query("SELECT personnel_id, lname, fname, mname, suffix, age, do_id, des_id, empStat_id, bdMM, bdDD, bdYYYY FROM personnels WHERE sex='Male' AND (age BETWEEN '$ageFrom' AND '$ageTo') AND ((separation_date IS NULL OR separation_date = '' OR separation_date = '  /  /    ')) ORDER BY age, lname, fname ASC") ;
-                        $printDataAge_query = $conn->prepare("SELECT personnel_id, lname, fname, mname, suffix, age, sex, do_id, des_id, empStat_id, bdMM, bdDD, bdYYYY FROM personnels WHERE (age BETWEEN ? AND ?) AND ((separation_date IS NULL OR separation_date = '' OR separation_date = '  /  /    ')) ORDER BY age, lname, fname ASC");
-                        $printDataAge_query->execute([$ageFrom, $ageTo]);
-                      
-                      }
+                      // Viewing a report must never update employee records.
+                        $ages = "SELECT personnel_id, lname, fname, mname, suffix, sex, do_id, des_id,
+                            empStat_id, bdMM, bdDD, bdYYYY,
+                            COALESCE(TIMESTAMPDIFF(YEAR, STR_TO_DATE(CONCAT(bdYYYY,'-',bdMM,'-',bdDD), '%Y-%m-%d'), CURDATE()), age) AS age
+                            FROM personnels
+                            WHERE (separation_date IS NULL OR separation_date = '' OR separation_date = '  /  /    ')";
+                        $sql = "SELECT * FROM ($ages) AS staff WHERE age BETWEEN ? AND ?";
+                        $params = [$ageFrom, $ageTo];
+                        if ($empStat_id > 0) {
+                            $sql .= ' AND empStat_id = ?';
+                            $params[] = $empStat_id;
+                        }
+                        $printDataAge_query = $conn->prepare($sql . ' ORDER BY age, lname, fname');
+                        $printDataAge_query->execute($params);
                       
                       while($printDA_row=$printDataAge_query->fetch()){ ?>
                       
@@ -300,7 +258,7 @@
                       $emp_stat_query2->execute([$printDA_row['do_id']]);
                       $es_row2=$emp_stat_query2->fetch();
                       
-                      echo $es_row2['dept_office_name'].' - '.$es_row1['des_name'];
+                      echo htmlspecialchars(($es_row2['dept_office_name'] ?? 'Unassigned') . ' - ' . ($es_row1['des_name'] ?? 'Unassigned'));
                       
                       ?>
                       

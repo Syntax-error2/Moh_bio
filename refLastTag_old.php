@@ -99,13 +99,13 @@ $conn->query("DELETE FROM personnel_logs WHERE client_ip='$machine_ip7' AND logF
 </td>
 <td>&nbsp;&nbsp;&nbsp;</td>
 <td align="center">
-<strong style="font-size: 30px; color: white;"><?php echo $sf_row['schoolName']; ?></strong>
+<strong style="font-size: 30px; color: white;"><?php echo ($sf_row['institution_name'] ?? $sf_row['schoolName'] ?? ''); ?></strong>
 </td>
 </tr>
 
 <tr>
 <td>&nbsp;&nbsp;&nbsp;</td>
-<td align="center" style="font-size: 22px; color: white;"><?php echo $sf_row['division']." District".' - '.$sf_row['address'].' '.$sf_row['deped_id']; ?></td>
+<td align="center" style="font-size: 22px; color: white;"><?php echo $sf_row['division']." District".' - '.$sf_row['address'].' '.($sf_row['deped_id'] ?? ''); ?></td>
 </tr>
 <tr>
 <td>&nbsp;&nbsp;&nbsp;</td>

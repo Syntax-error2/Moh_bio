@@ -186,7 +186,7 @@ include('dbcon3.php');
       
       
       fputcsv($output, array('log_id', 'RFTag_id', 'img', 'captured_img', 'lname', 'fname', 'mname', 'suffix', 'do_id', 'shift_id', 'logDate', 'logTime', 'logTime_sec', 'late_status', 'logFlow', 'client_ip', 'remarks', 'travel_leave_code', 'ref_log_id'));  
-      $queryStmt = $conn3->prepare("SELECT * FROM personnels WHERE logDate BETWEEN :date_from AND :date_to ORDER BY log_id DESC");
+      $queryStmt = $conn3->prepare("SELECT log_id, RFTag_id, img, captured_img, lname, fname, mname, suffix, do_id, shift_id, logDate, logTime, logTime_sec, late_status, logFlow, client_ip, remarks, travel_leave_code, ref_log_id FROM personnel_logs WHERE logDate BETWEEN :date_from AND :date_to ORDER BY log_id DESC");
       $queryStmt->execute([
           ':date_from' => $logDateXportFrom,
           ':date_to' => $logDateXportTo,

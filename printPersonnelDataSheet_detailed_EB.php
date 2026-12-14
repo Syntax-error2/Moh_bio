@@ -7,11 +7,12 @@
 include('session.php');  
 //error_reporting(0);
     
-$personnel_id=$_GET['personnel_id']; 
+$personnel_id = $_GET['personnel_id'] ?? null;
 
     $staff_query = $conn->prepare("SELECT * FROM personnels WHERE personnel_id=?");
-    $staff_query->execute([$_GET['personnel_id']]);
+    $staff_query->execute([$personnel_id]);
     $staff_row = $staff_query->fetch();
+  if (!$staff_row) { exit('Personnel record not found.'); }
 
     
 include('header_print.php');
@@ -37,8 +38,7 @@ include('header_print.php');
 <hr />
 
 <?php
-$studData_query = $conn->query("select * FROM personnels WHERE personnel_id='$personnel_id'") ;
-$studData_row=$studData_query->fetch();
+$studData_row = $staff_row;
 
 ?>
  
@@ -95,9 +95,9 @@ $studData_row=$studData_query->fetch();
                            ?>
                            
                           <tr> 
-                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row['dept_office_name']; ?></td>
-                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row2['des_name']; ?></td>
-                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row4['emp_stat_name']; ?></td>
+                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row['dept_office_name'] ?? ''; ?></td>
+                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row2['des_name'] ?? ''; ?></td>
+                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row4['emp_stat_name'] ?? ''; ?></td>
                           </tr>
                           
                           <tr>
@@ -137,7 +137,7 @@ $studData_row=$studData_query->fetch();
                                 $subjK_ctr=0;
                                 
                                 $peb_query = $conn->prepare("SELECT * FROM personnel_educ_bg WHERE personnel_id=? ORDER BY eb_id ASC");
-                                $peb_query->execute([$_GET['personnel_id']]);
+                                $peb_query->execute([$personnel_id]);
                                 while ($peb_row = $peb_query->fetch())
                                 {
                                     ?>

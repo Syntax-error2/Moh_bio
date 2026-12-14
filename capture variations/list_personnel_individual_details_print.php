@@ -443,7 +443,7 @@
                         
                         <td><?php echo substr($sr_row['serv_date_from'], 5, 2).'/'.substr($sr_row['serv_date_from'], 8, 2).'/'.substr($sr_row['serv_date_from'], 0, 4).' - '.substr($sr_row['serv_date_to'], 5, 2).'/'.substr($sr_row['serv_date_to'], 8, 2).'/'.substr($sr_row['serv_date_to'], 0, 4); ?></td>
                         <td><?php echo $sr_row['roa_designation'].' - '.$sr_row['roa_status']; ?></td>
-                        <td><?php echo $sr_row['salary']; ?></td>
+                        <td><?php require_once dirname(__DIR__) . '/service_record_salary.php'; echo serviceSalaryHtml($sr_row); ?></td>
                         <td><?php echo $sr_row['office_appointment']; ?></td>
                         <td><?php echo substr($sr_row['separate_date'], 5, 2).'/'.substr($sr_row['separate_date'], 8, 2).'/'.substr($sr_row['separate_date'], 0, 4).' - '.$sr_row['separate_cause']; ?></td>
                         </tr>

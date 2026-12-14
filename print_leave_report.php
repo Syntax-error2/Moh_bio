@@ -40,10 +40,10 @@ $period_str = $d1->format('F d, Y') . ' - ' . $d2->format('F d, Y');
         </thead>
         <tbody>
             <?php
-$query = $conn->query("SELECT l.*, p.lname, p.fname, d.do_name FROM leave_applicants l LEFT JOIN personnels p ON l.personnel_id = p.personnel_id LEFT JOIN dept_offices d ON p.do_id = d.do_id ORDER BY lap_id ASC");
+$query = $conn->query("SELECT l.*, p.lname, p.fname, d.dept_office_name AS do_name FROM leave_applicants l LEFT JOIN personnels p ON l.applicant_id = p.personnel_id LEFT JOIN dept_offices d ON p.do_id = d.do_id ORDER BY lap_id ASC");
 $filtered = [];
 while($r = $query->fetch()) {
-    $ts = strtotime(str_replace('-', '/', trim(explode(' - ', $r['leave_date'])[0])));
+    $ts = strtotime(str_replace('-', '/', trim(explode(' - ', $r['leave_date'] ?? '')[0])));
     if($ts) {
         $dbDate = date('Y-m-d', $ts);
         if($dbDate >= $date_from && $dbDate <= $date_to) $filtered[] = $r;
@@ -52,7 +52,7 @@ while($r = $query->fetch()) {
 foreach($filtered as $r) {
     echo "<tr>";
     echo "<td>".htmlspecialchars($r['lname'].', '.$r['fname'])."</td>";
-    echo "<td>".htmlspecialchars($r['do_name'])."</td>";
+    echo "<td>".htmlspecialchars($r['do_name'] ?? '')."</td>";
     echo "<td>".htmlspecialchars($r['leave_type'])."</td>";
     echo "<td>".htmlspecialchars($r['leave_date'])."</td>";
     echo "<td>".htmlspecialchars($r['leave_type_desc'])."</td>";

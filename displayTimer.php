@@ -9,6 +9,9 @@ $cc_stmt = $conn->prepare("SELECT * FROM client_computer WHERE ipAddress = :ipAd
 $cc_stmt->execute([':ipAddress' => $client_ip]);
 $cc_query = $cc_stmt;
 $cc_row = $cc_query->fetch();
+if (!$cc_row) {
+    return;
+}
 
 if($cc_row['display_time']<15){
     

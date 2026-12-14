@@ -27,7 +27,7 @@ $ct2_query=$conn->prepare("SELECT RFID_tag FROM client_computer WHERE ipAddress 
 $ct2_query->execute(['ipAddress' => get_client_ip()]);
 $ct2_row=$ct2_query->fetch();
 
-$currentTag=$ct2_row['RFID_tag']; 
+$currentTag = $ct2_row['RFID_tag'] ?? '';
 
 $personnelData_query = $conn->prepare("SELECT p.personnel_id, p.img, p.lname, p.fname, p.mname, p.suffix, p.do_id, p.shift_id, p.RFTag_id, p.biometric_id FROM personnels p JOIN emp_status es ON es.empStat_id = p.empStat_id WHERE (p.RFTag_id = :RFTag_id OR p.biometric_id = :biometric_id) AND es.status = 'Active' AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ')");
 $personnelData_query->execute(['RFTag_id' => $currentTag, 'biometric_id' => $currentTag]);
@@ -1504,13 +1504,12 @@ $ct2_row=null;
 
 $in_log_query=null;
 
-$conn=null;
-
+// Only label a punch inserted on this connection. A rejected tap must not
+// relabel the employee's previous attendance record.
+if (($_POST['log_source'] ?? '') === 'BIO' && $currentTag !== '') {
+    $source = $conn->prepare("UPDATE personnel_logs SET log_source = 'BIO' WHERE log_id = LAST_INSERT_ID() AND RFTag_id = :rfTag");
+    $source->execute(['rfTag' => $currentTag]);
 }
-
-if (isset($_POST['log_source']) && $_POST['log_source'] == 'BIO') {
-    include('dbcon.php');
-    $conn->prepare("UPDATE personnel_logs SET log_source = 'BIO' WHERE RFTag_id = :rfTag ORDER BY log_id DESC LIMIT 1")->execute(['rfTag' => $currentTag]);
-    $conn=null;
+$conn = null;
 }
 ?>

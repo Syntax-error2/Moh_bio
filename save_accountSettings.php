@@ -9,7 +9,7 @@
     $fname=strtoupper($_POST['fname']);
     $lname=strtoupper($_POST['lname']);
     $email=$_POST['email'];
-    $contact_num=$_POST['contact_num'];
+    $contact_num = trim($_POST['contact_num'] ?? '');
  
         
     if(hrisVerify($_POST['verify_pass'],$check_pass)){
@@ -107,45 +107,3 @@
     </script>
     
     <?php } } ?>
-    
-    
-    
-    <?php if(isset($_POST['update_data_src_sy'])) {
-
-        $selectedSY = $_POST['data_src_sy'] ?? $activeSchoolYear;
-        $submittedTerm = $_POST['data_src_sem'] ?? '';
-        if (!in_array($submittedTerm, valid_term_inputs($selectedSY), true)) {
-            $submittedTerm = $activeSemester;
-        }
-
-        $selectedSem = term_to_legacy_semester($submittedTerm, $selectedSY);
-        if ($selectedSem === null) {
-            $selectedSem = $activeSemester;
-        }
-
-        $selectedTermDisplay = term_to_trimester_label($selectedSem, $selectedSY);
-    
-        $conn->query("UPDATE useraccount SET selected_SY='$selectedSY', selected_sem='$selectedSem' WHERE user_id='$session_id'");
-    ?>
-    
-        <script>
-            window.alert('SY <?php echo $selectedSY; ?> | <?php echo $selectedTermDisplay; ?> has been activated as datasource...');
-        window.location='home.php';
-        </script>
-                
-    <?php } ?>
-    
-    
-    <?php if(isset($_POST['reset_default'])) {
-
-        $activeTermDisplay = term_to_trimester_label($activeSemester, $activeSchoolYear);
-    
-    $conn->query("UPDATE useraccount SET selected_SY='$activeSchoolYear', selected_sem='$activeSemester' WHERE user_id='$session_id'");
-     ?>
-    
-        <script>
-            window.alert('Reset success to default datasource SY <?php echo $activeSchoolYear; ?> | <?php echo $activeTermDisplay; ?>.');
-        window.location='home.php';
-        </script>
-                
-    <?php } ?>

@@ -6,11 +6,12 @@
 include('session.php');  
 //error_reporting(0);
     
-$personnel_id=$_GET['personnel_id']; 
+$personnel_id = $_GET['personnel_id'] ?? null;
 
     $staff_query = $conn->prepare("SELECT * FROM personnels WHERE personnel_id=?");
-    $staff_query->execute([$_GET['personnel_id']]);
+    $staff_query->execute([$personnel_id]);
     $staff_row = $staff_query->fetch();
+  if (!$staff_row) { exit('Personnel record not found.'); }
 
     
 include('header_print.php');
@@ -36,8 +37,7 @@ include('header_print.php');
 <hr />
 
 <?php
-$studData_query = $conn->query("select * FROM personnels WHERE personnel_id='$personnel_id'") ;
-$studData_row=$studData_query->fetch();
+$studData_row = $staff_row;
 
 ?>
  
@@ -94,9 +94,9 @@ $studData_row=$studData_query->fetch();
                            ?>
                            
                           <tr> 
-                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row['dept_office_name']; ?></td>
-                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row2['des_name']; ?></td>
-                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row4['emp_stat_name']; ?></td>
+                          <td colspan="2" style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row['dept_office_name'] ?? ''; ?></td>
+                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row2['des_name'] ?? ''; ?></td>
+                          <td style="padding: 0px; border: none; font-size: medium;"><?php echo $es_row4['emp_stat_name'] ?? ''; ?></td>
                           </tr>
                           
                           <tr>
@@ -137,7 +137,7 @@ $studData_row=$studData_query->fetch();
                             $subjK_ctr=0;
                             
                             $ps_query = $conn->prepare("SELECT * FROM personnel_seminars WHERE personnel_id=? ORDER BY ps_id ASC");
-                            $ps_query->execute([$_GET['personnel_id']]);
+                            $ps_query->execute([$personnel_id]);
                             while ($ps_row = $ps_query->fetch())
                             {
                                 ?>
@@ -150,7 +150,7 @@ $studData_row=$studData_query->fetch();
                         <td><?php echo $ps_row['seminar_title']; ?></td>
                         <td><?php echo $ps_row['seminar_desc']; ?></td>
                         <td><?php echo $ps_row['seminar_venue']; ?></td>
-                        <td><?php echo $ps_row['event_date']; ?></td>
+                        <td><?php echo htmlspecialchars($ps_row['event_date']); if (!empty($ps_row['event_date_to']) && $ps_row['event_date_to'] !== $ps_row['event_date']) { echo ' - ' . htmlspecialchars($ps_row['event_date_to']); } ?></td>
                         </tr>
                          
                         

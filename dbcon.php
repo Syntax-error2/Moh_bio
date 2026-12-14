@@ -7,12 +7,19 @@ if (!defined('FAST_DB_INIT')) {
         $sf_query->execute();
         $sf_row = $sf_query->fetch();
     } catch (PDOException $e) {
+        // Only older installations use the school table.
+        if ($e->getCode() !== '42S02') {
+            throw $e;
+        }
         $sf_query = $conn->prepare("SELECT * FROM school_preferences");
         $sf_query->execute();
         $sf_row = $sf_query->fetch();
     }
 } else {
     $sf_row = null;
+}
+if (!defined('FAST_DB_INIT') && !$sf_row) {
+    $sf_row = array_fill_keys(['zip_code', 'region', 'division', 'institution_name', 'logo', 'address', 'emailAddress', 'contactNumber'], '');
 }
 
 // Normalize sql_mode across MySQL/MariaDB environments to avoid legacy NOT NULL strict traps

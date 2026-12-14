@@ -3,7 +3,7 @@
                     <div role="document" class="modal-dialog">
                       <div class="modal-content">
                       <form target="_blank" action="checkPrintDetails.php?dept=<?php echo isset($directoryModalId) ? (int)$staff_row['do_id'] : ($_GET['dept'] ?? ''); ?>" method="POST">
-                      <input name="RFTag_id" value="<?php echo $staff_row['RFTag_id']; ?>" type="hidden" />
+                      <input name="RFTag_id" value="<?php echo htmlspecialchars(trim((string)($staff_row['RFTag_id'] ?? '')) !== '' ? $staff_row['RFTag_id'] : ($staff_row['biometric_id'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" type="hidden" />
                       
                         <div class="modal-header">
                           <h5 id="exampleModalLabel" class="modal-title">Civil Service Form 48 - <?php echo $staff_row['fname']." ".$staff_row['mname']." ".$staff_row['lname']; ?></h5>

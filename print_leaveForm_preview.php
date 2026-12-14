@@ -17,10 +17,11 @@ include('header_print.php');
 <?php
 
 $lap_code = $_GET['lap_code'] ?? '';
-$subjK_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE lap_code = :lap_code");
+$subjK_stmt = $conn->prepare("SELECT * FROM leave_applicants WHERE leave_code = :lap_code AND application_date IS NOT NULL");
 $subjK_stmt->execute([':lap_code' => $lap_code]);
 $subjK_query = $subjK_stmt;
 $subjK_row = $subjK_query->fetch();
+if (!$subjK_row) { exit('Leave record not found.'); }
 
 ?>
 
@@ -48,7 +49,7 @@ $subjK_row = $subjK_query->fetch();
                           
                           <?php
                           $lapNoD_stmt = $conn->prepare("SELECT * FROM lap_dates WHERE lap_code = :lap_code ORDER BY leave_date_mm, leave_date_dd, leave_date_yyyy ASC");
-                          $lapNoD_stmt->execute([':lap_code' => $subjK_row['lap_code']]);
+                          $lapNoD_stmt->execute([':lap_code' => $subjK_row['leave_code']]);
                           $lapNoD_query = $lapNoD_stmt;
                           ?>
                           <strong>Number of days:</strong> <?php echo $lapNoD_query->rowCount(); ?>
@@ -85,7 +86,7 @@ $subjK_row = $subjK_query->fetch();
                           $pdq_row=$perData_query->fetch();
                           
                  
-                                    if($pdq_row['suffix']=="-")
+                                    if (!$pdq_row) { echo '&mdash;'; } elseif($pdq_row['suffix']=="-")
                                     {
                                         
                                     echo $pdq_row['fname']." ".substr($pdq_row['mname'], 0,1).". ".$pdq_row['lname'];
@@ -135,7 +136,7 @@ NOTED:
                           $pdq_row=$perData_query->fetch();
                           
                  
-                                    if($pdq_row['suffix']=="-")
+                                    if (!$pdq_row) { echo '&mdash;'; } elseif($pdq_row['suffix']=="-")
                                     {
                                         
                                     echo $pdq_row['fname']." ".substr($pdq_row['mname'], 0,1).". ".$pdq_row['lname'];
@@ -162,12 +163,12 @@ APPROVED:
 <p style="text-decoration-line: underline; margin-bottom: 0px; font-weight: bold;">
                         <?php
                           $perData_stmt = $conn->prepare("SELECT * FROM personnels WHERE personnel_id = :personnel_id");
-                          $perData_stmt->execute([':personnel_id' => $subjK_row['approved_by_id']]);
+                          $perData_stmt->execute([':personnel_id' => $subjK_row['approved_by']]);
                           $perData_query = $perData_stmt;
                           $pdq_row=$perData_query->fetch();
                           
                  
-                                    if($pdq_row['suffix']=="-")
+                                    if (!$pdq_row) { echo '&mdash;'; } elseif($pdq_row['suffix']=="-")
                                     {
                                         
                                     echo $pdq_row['fname']." ".substr($pdq_row['mname'], 0,1).". ".$pdq_row['lname'];
