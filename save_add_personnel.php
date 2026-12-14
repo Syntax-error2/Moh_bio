@@ -610,7 +610,9 @@ if(isset($_POST['add_servRecord']))
     $serv_date_to = trim($_POST['serv_date_to'] ?? '');
     $roa_designation = trim($_POST['roa_designation'] ?? '');
     $roa_status = trim($_POST['roa_status'] ?? '');
-    $salary = trim($_POST['salary'] ?? '');
+    require_once __DIR__ . '/service_record_salary.php';
+    $serviceFields = serviceSalaryColumns($conn);
+    $salaryValues = serviceSalaryValues($serviceFields, $_POST);
     $office_appointment = trim($_POST['office_appointment'] ?? '');
     $separate_date = trim($_POST['separate_date'] ?? '');
     $separate_cause = trim($_POST['separate_cause'] ?? '');
@@ -629,8 +631,8 @@ if(isset($_POST['add_servRecord']))
     
     }else{
     
-    $ins_query = $conn->prepare("INSERT INTO service_record(personnel_id, maid_lname, maid_fname, maid_mname, appointDate_status, serv_date_from, serv_date_to, roa_designation, roa_status, salary, office_appointment, separate_date, separate_cause)
-    VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?)");
+    $ins_query = $conn->prepare("INSERT INTO service_record(personnel_id, maid_lname, maid_fname, maid_mname, appointDate_status, serv_date_from, serv_date_to, roa_designation, roa_status, " . implode(", ", $serviceFields) . ", office_appointment, separate_date, separate_cause)
+    VALUES (?, ?, ?, ?, '', ?, ?, ?, ?, " . implode(", ", array_fill(0, count($serviceFields), "?")) . ", ?, ?, ?)");
     $ins_query->execute([
         $personnel_id,
         $maid_lname,
@@ -640,7 +642,7 @@ if(isset($_POST['add_servRecord']))
         $serv_date_to,
         $roa_designation,
         $roa_status,
-        $salary,
+        ...$salaryValues,
         $office_appointment,
         $separate_date,
         $separate_cause

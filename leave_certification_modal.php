@@ -21,17 +21,10 @@ if (!isset($cert_vl)) {
     $cert_sl = floatval($staff_row['sl_balance']);
     $cert_total = $cert_vl + $cert_sl;
     
-    $cert_monthly_salary = floatval($staff_row['rate_per_day']);
+    $cert_monthly_salary = floatval($staff_row['rate_per_day'] ?? 0);
     if ($cert_monthly_salary <= 0) {
-        $sr_cert_q = $conn->query("SELECT salary FROM service_record WHERE personnel_id='".$staff_row['personnel_id']."' ORDER BY sr_id DESC LIMIT 1");
-        if ($sr_cert_q && $sr_cert_r = $sr_cert_q->fetch()) {
-            $raw_sal = preg_replace('/[^0-9.]/', '', $sr_cert_r['salary']);
-            if (stripos($sr_cert_r['salary'], 'annum') !== false || stripos($sr_cert_r['salary'], '/pa') !== false) {
-                $cert_monthly_salary = floatval($raw_sal) / 12;
-            } else {
-                $cert_monthly_salary = floatval($raw_sal);
-            }
-        }
+        require_once __DIR__ . '/service_record_salary.php';
+        $cert_monthly_salary = serviceRecordMonthlySalary($conn, $staff_row['personnel_id']);
     }
     $cert_amount_due = $cert_total * 0.0481927 * $cert_monthly_salary;
     

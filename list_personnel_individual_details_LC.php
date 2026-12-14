@@ -134,17 +134,8 @@
                        $cert_monthly_salary = floatval($staff_row['rate_per_day'] ?? 0);
                    }
                    if ($cert_monthly_salary <= 0) {
-                       $sr_cert_q = $conn->prepare("SELECT monthly_salary, annual_salary FROM service_record WHERE personnel_id = ? ORDER BY sr_id DESC LIMIT 1");
-                       $sr_cert_q->execute([$staff_row['personnel_id']]);
-                       if ($sr_cert_r = $sr_cert_q->fetch(PDO::FETCH_ASSOC)) {
-                           $raw_monthly = preg_replace('/[^0-9.]/', '', (string)($sr_cert_r['monthly_salary'] ?? ''));
-                           $raw_annual = preg_replace('/[^0-9.]/', '', (string)($sr_cert_r['annual_salary'] ?? ''));
-                           if (floatval($raw_monthly) > 0) {
-                               $cert_monthly_salary = floatval($raw_monthly);
-                           } elseif (floatval($raw_annual) > 0) {
-                               $cert_monthly_salary = floatval($raw_annual) / 12;
-                           }
-                       }
+                       require_once __DIR__ . '/service_record_salary.php';
+                       $cert_monthly_salary = serviceRecordMonthlySalary($conn, $staff_row['personnel_id']);
                    }
                    $cert_amount_due = $cert_total * 0.0481927 * $cert_monthly_salary;
                    

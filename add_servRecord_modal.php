@@ -186,8 +186,7 @@
                                 <div class="row">
                                 
                                   <div class="col-md-4">
-                                    <input name="salary" type="text" class="form-control" />
-                                    <small class="form-text">Salary</small>
+                                    <?php require_once __DIR__ . '/service_record_salary.php'; serviceSalaryInputs(serviceSalaryColumns($conn)); ?>
                                   </div>
                                   
                                   <div class="col-md-8">

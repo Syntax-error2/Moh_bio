@@ -2,6 +2,8 @@
 <html>
 
   <?php
+require_once __DIR__ . '/service_record_salary.php';
+
   
    include('session.php');
    
@@ -146,7 +148,6 @@
                           <tbody>
                       
                             <?php
-                            $subjK_ctr=0;
                             
                             $sr_query = $conn->query("SELECT * FROM service_record WHERE personnel_id='$_GET[personnel_id]' ORDER BY serv_date_from DESC, sr_id DESC");
                             while ($sr_row = $sr_query->fetch())
@@ -171,11 +172,11 @@
                             echo substr($sr_row['serv_date_to'], 5, 2).'/'.substr($sr_row['serv_date_to'], 8, 2).'/'.substr($sr_row['serv_date_to'], 0, 4);
                         }
                         ?>
-                        <?php if($sr_row['appointDate_status'] == 'Active'){ ?><div class="badge badge-primary">Active Appointment Date: <?php echo substr($sr_row['serv_date_from'], 5, 2).'/'.substr($sr_row['serv_date_from'], 8, 2).'/'.substr($sr_row['serv_date_from'], 0, 4); ?></div><?php } ?>
+                        <?php if($sr_row['appointDate_status'] == 'Active'){ ?><div class="badge badge-primary" style="white-space: normal;">Active Appointment Date: <?php echo substr($sr_row['serv_date_from'], 5, 2).'/'.substr($sr_row['serv_date_from'], 8, 2).'/'.substr($sr_row['serv_date_from'], 0, 4); ?></div><?php } ?>
                         </td>
                         
                         <td><?php echo $sr_row['roa_designation'].' - '.$sr_row['roa_status']; ?></td>
-                        <td style="font-size: small; width: 150px"><?php echo $sr_row['salary']; ?></td>
+                        <td style="font-size: small"><?php echo serviceSalaryHtml($sr_row); ?></td>
                         <td><?php echo $sr_row['office_appointment']; ?></td>
                         
                         <td>

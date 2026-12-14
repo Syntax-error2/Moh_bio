@@ -107,8 +107,7 @@
                                             <div class="row">
                                             
                                               <div class="col-md-12">
-                                                <input value="<?php echo $sr_row['salary']; ?>" name="salary" type="text" class="form-control" />
-                                                <small class="form-text">Salary</small>
+                                                <?php require_once __DIR__ . '/service_record_salary.php'; serviceSalaryInputs(serviceSalaryFields(array_keys($sr_row)), $sr_row); ?>
                                               </div>
                                               
                                               <div class="col-md-12">

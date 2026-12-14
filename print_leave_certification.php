@@ -69,17 +69,10 @@ $total_credits = isset($_GET['total_credits']) && $_GET['total_credits'] !== '' 
 if (isset($_GET['monthly_salary']) && $_GET['monthly_salary'] !== '') {
     $monthly_salary = floatval($_GET['monthly_salary']);
 } else {
-    $monthly_salary = floatval($staff['rate_per_day']);
+    $monthly_salary = floatval($staff['rate_per_day'] ?? 0);
     if ($monthly_salary <= 0) {
-        $sr_q = $conn->query("SELECT salary FROM service_record WHERE personnel_id='".$staff['personnel_id']."' ORDER BY sr_id DESC LIMIT 1");
-        if ($sr_q && $sr_r = $sr_q->fetch()) {
-            $raw_sal = preg_replace('/[^0-9.]/', '', $sr_r['salary']);
-            if (stripos($sr_r['salary'], 'annum') !== false || stripos($sr_r['salary'], '/pa') !== false) {
-                $monthly_salary = floatval($raw_sal) / 12;
-            } else {
-                $monthly_salary = floatval($raw_sal);
-            }
-        }
+        require_once __DIR__ . '/service_record_salary.php';
+        $monthly_salary = serviceRecordMonthlySalary($conn, $staff['personnel_id']);
     }
 }
 

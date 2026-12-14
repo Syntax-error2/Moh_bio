@@ -2,6 +2,8 @@
 <html>
 
 <?php
+require_once __DIR__ . '/service_record_salary.php';
+
 
 include('session.php');
 
@@ -273,7 +275,7 @@ $personnel_id=$_GET['personnel_id'];
                         }
                         ?></td>
                         <td style="font-size: small; background-color: white; padding: 2px; vertical-align: middle; width: 25%"><?php echo $sr_row['roa_designation'].' - '.$sr_row['roa_status']; ?></td>
-                        <td style="background-color: white; padding: 2px; vertical-align: middle;"><?php echo isset($sr_row['salary']) ? $sr_row['salary'] : (isset($sr_row['monthly_salary']) ? $sr_row['monthly_salary'] : '0.00'); ?></td>
+                        <td style="background-color: white; padding: 2px; vertical-align: middle;"><?php echo serviceSalaryHtml($sr_row); ?></td>
                         <td style="font-size: small; background-color: white; padding: 2px; vertical-align: middle; width: 25%;"><?php echo $sr_row['office_appointment']; ?></td>
                         <td style="background-color: white; padding: 2px; vertical-align: middle;">
                         <?php
