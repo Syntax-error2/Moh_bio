@@ -27,7 +27,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-requests">
 
     <?php include('navbar_header.php'); ?>
     
@@ -154,15 +154,20 @@
                    $cert_sl = floatval($staff_row['sl_balance']);
                    $cert_total = $cert_vl + $cert_sl;
                    
-                   $cert_monthly_salary = floatval($staff_row['rate_per_day']);
+                   $cert_monthly_salary = floatval($staff_row['monthly_salary'] ?? 0);
                    if ($cert_monthly_salary <= 0) {
-                       $sr_cert_q = $conn->query("SELECT salary FROM service_record WHERE personnel_id='".$staff_row['personnel_id']."' ORDER BY sr_id DESC LIMIT 1");
-                       if ($sr_cert_q && $sr_cert_r = $sr_cert_q->fetch()) {
-                           $raw_sal = preg_replace('/[^0-9.]/', '', $sr_cert_r['salary']);
-                           if (stripos($sr_cert_r['salary'], 'annum') !== false || stripos($sr_cert_r['salary'], '/pa') !== false) {
-                               $cert_monthly_salary = floatval($raw_sal) / 12;
-                           } else {
-                               $cert_monthly_salary = floatval($raw_sal);
+                       $cert_monthly_salary = floatval($staff_row['rate_per_day'] ?? 0);
+                   }
+                   if ($cert_monthly_salary <= 0) {
+                       $sr_cert_q = $conn->prepare("SELECT monthly_salary, annual_salary FROM service_record WHERE personnel_id = ? ORDER BY sr_id DESC LIMIT 1");
+                       $sr_cert_q->execute([$staff_row['personnel_id']]);
+                       if ($sr_cert_r = $sr_cert_q->fetch(PDO::FETCH_ASSOC)) {
+                           $raw_monthly = preg_replace('/[^0-9.]/', '', (string)($sr_cert_r['monthly_salary'] ?? ''));
+                           $raw_annual = preg_replace('/[^0-9.]/', '', (string)($sr_cert_r['annual_salary'] ?? ''));
+                           if (floatval($raw_monthly) > 0) {
+                               $cert_monthly_salary = floatval($raw_monthly);
+                           } elseif (floatval($raw_annual) > 0) {
+                               $cert_monthly_salary = floatval($raw_annual) / 12;
                            }
                        }
                    }
@@ -699,10 +704,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     body: formData
                 })
-                .then(response => response.text())
+                .then(response => {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.text();
+                })
                 .then(data => {
-                    alert('Entry deleted successfully!');
-                    window.location.reload();
+                    if (data.trim() === 'Deleted') {
+                        alert('Entry deleted successfully!');
+                        window.location.reload();
+                    } else {
+                        console.error('Unexpected response:', data);
+                        alert('Error deleting entry. Please check your session and try again.');
+                    }
                 })
                 .catch(error => {
                     console.error('Error:', error);

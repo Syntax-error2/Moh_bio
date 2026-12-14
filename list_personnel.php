@@ -15,12 +15,12 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-directory">
 
  
     <?php include('navbar_header.php'); ?>
 
-    <?php $dept = $_GET['dept'] ?? 'All'; ?>
+    <?php $dept = isset($_GET['dept']) && is_string($_GET['dept']) && ctype_digit($_GET['dept']) ? $_GET['dept'] : 'All'; ?>
     
     
     <!-- Breadcrumb-->
@@ -55,80 +55,24 @@
         </div>
       </div>
 
-      <style>
-      .page-title-block { margin-bottom: 18px; }
-      .page-title-block h2 { margin-bottom: 4px; font-weight: 700; color: #243447; }
-      .page-title-block p { margin-bottom: 0; color: #6b7a88; }
-      .page-cta-group .btn { margin-left: 8px; }
-      </style>
+
 
       <section class="mt-30px mb-30px">
         <div class="container-fluid">
           <div class="row page-title-block align-items-center">
             <div class="col-lg-8 col-md-8">
-              <h2>Personnel List</h2>
-              <p>Browse, manage, and print personnel records by department</p>
+              <h2>Personnel directory</h2>
             </div>
             <div class="col-lg-4 col-md-4 text-right page-cta-group">
               <?php if ($dept !== 'All') { ?>
-                <a style="color: white !important;" data-toggle="modal" data-target="#addPersonnel" href="#" class="btn btn-primary"><i class="fa fa-plus"></i> Add Personnel</a>
+                <a data-toggle="modal" data-target="#addPersonnel" href="#" class="btn btn-primary"><i class="fa fa-plus"></i> Add Personnel</a>
               <?php } ?>
             </div>
           </div>
         </div>
       </section>
 
-      <style>
-      .personnel-table td,
-      .personnel-table th {
-        vertical-align: middle;
-      }
 
-      .personnel-cell {
-        gap: 12px;
-      }
-
-      .personnel-avatar {
-        width: 64px;
-        height: 64px;
-        object-fit: cover;
-        border: 1px solid #d9e1ea;
-      }
-
-      .personnel-meta {
-        min-width: 0;
-      }
-
-      .personnel-code-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 4px;
-        flex-wrap: wrap;
-      }
-
-      .personnel-rfid-link {
-        color: #0a8d43;
-        font-size: 12px;
-        font-weight: 600;
-      }
-
-      .personnel-name {
-        font-size: 15px;
-        font-weight: 700;
-        color: #25313d;
-        line-height: 1.3;
-      }
-
-      .shift-chip {
-        display: inline-block;
-        background: #f7f9fb;
-        border: 1px solid #dbe3ea;
-        border-radius: 18px;
-        padding: 6px 12px;
-        font-weight: 600;
-      }
-      </style>
  
       <!-- SHS Programs section Section -->
       <section class="mt-30px mb-30px">
@@ -136,19 +80,17 @@
           <div class="row">
             <div class="col-lg-12 col-md-12">
               
-              <!-- Department Selection Dropdown -->
-              <div class="card mb-3">
-                <div class="card-body">
+              <div class="office-picker">
                   <form method="GET" action="list_personnel.php" class="form-inline">
-                    <label class="mr-2">Select Department:</label>
-                    <select name="dept" id="departmentSelect" class="form-control" style="width: 500px;" required>
+                    <label for="departmentSelect">Department</label>
+                    <select name="dept" id="departmentSelect" class="form-control" autocomplete="off" required>
                       <option value="All" <?php echo ($dept === 'All') ? 'selected' : ''; ?>>All Departments</option>
                       <?php
                       try {
                           $dept_off_query = $conn->prepare("SELECT do_id, dept_office_name FROM dept_offices ORDER BY dept_office_name ASC");
                           $dept_off_query->execute();
                           while ($do_row = $dept_off_query->fetch()) {
-                              $selected = ($dept == $do_row['do_id']) ? 'selected' : '';
+                              $selected = ($dept === (string)$do_row['do_id']) ? 'selected' : '';
                               echo '<option value="'.htmlspecialchars($do_row['do_id']).'" '.$selected.'>'.htmlspecialchars($do_row['dept_office_name']).'</option>';
                           }
                       } catch (PDOException $e) {
@@ -157,57 +99,15 @@
                       ?>
                     </select>
                   </form>
-                </div>
               </div>
-              
-              
-              
-                
-              <!-- kinder 1     -->
               <div id="new-updates" class="card updates recent-updated">
                 <div id="updates-header" class="card-header d-flex justify-content-between align-items-center">
-                  <h2 class="h5 display">
-                  
-                <?php if($dept==='All'){ ?> 
-                
-                  <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder"><h4> All Personnels</h4></a> 
-
-                <?php }else{?>
-                
-                  <table>
-                  <tr>
-                  
-                  <td style="border: none;">
-                  <a style="color: white !important;" data-toggle="modal" data-target="#addPersonnel" href="#" class="btn btn-primary"><i class="fa fa-plus"></i></a> 
-                  <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder"><h4><?php 
-                    if ($dept !== '' && $dept !== 'All') {
-                        try {
-                            $dept_off_name_query = $conn->prepare("SELECT dept_office_name FROM dept_offices WHERE do_id = :do_id");
-                        $dept_off_name_query->execute([':do_id' => $dept]);
-                            $don_row = $dept_off_name_query->fetch();
-                            
-                            if ($don_row) {
-                                echo htmlspecialchars($don_row['dept_office_name']);
-                            } else {
-                                echo 'Department';
-                            }
-                        } catch (PDOException $e) {
-                            error_log("Error fetching department name: " . $e->getMessage());
-                            echo 'Department';
-                        }
-                    } elseif ($dept === 'All') {
-                        echo 'All Departments';
-                    }
-                    ?></h4></a>
-                  
-                  </td> 
-                  </tr>
-                  </table>
-                
-                <?php } ?>
-                
-                </h2>
-                <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder"><i class="fa fa-angle-down"></i></a>
+                  <h2 class="h5 mb-0 w-100">
+                    <a data-toggle="collapse" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder">
+                      <?php echo $dept === 'All' ? 'All departments' : $dept_name; ?>
+                      <i class="fa fa-angle-down" aria-hidden="true"></i>
+                    </a>
+                  </h2>
                 </div>
                 
                 <div id="updates-boxKinder" role="tabpanel" class="collapse show">
@@ -225,8 +125,6 @@
                     
                 </div>
               </div>
-              <!-- kinder End-->
-             
             </div>
             
           </div>
@@ -251,14 +149,18 @@
     
     <script>
     $(document).ready(function(){
-        // Initialize Select2 for department dropdown with search
-        $('#departmentSelect').select2({
-            placeholder: 'Search or select a department...',
-            allowClear: false,
-            width: '500px'
-        }).on('select2:select', function (e) {
-            // Auto-submit form when department is selected
-            $(this).closest('form').submit();
+        const picker = $('#departmentSelect');
+        const selectedDepartment = picker.find('option').filter(function () { return this.defaultSelected; }).val() || 'All';
+        picker.val(selectedDepartment);
+        picker.on('change', function () {
+            if (this.value !== '') this.form.submit();
+        });
+        if ($.fn.select2) {
+            picker.select2({ width: '100%', placeholder: 'Select a department' });
+        }
+        // Browser history can restore a previous selection over the URL's department.
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) picker.val(selectedDepartment).trigger('change.select2');
         });
         
     	setInterval(function(){

@@ -1,6 +1,7 @@
-    <?php
+<?php
 
     include('session.php');
+    require_once 'ess/password.php';
     
     
     if(isset($_POST['updateAccountInfo'])){
@@ -10,11 +11,8 @@
     $email=$_POST['email'];
     $contact_num=$_POST['contact_num'];
  
-    $safe_vPass=md5($_POST['verify_pass']);
-    $saltV="a1Bz20ydqelm8m1wql";
-    $final_verify_pass=$saltV.$safe_vPass;
         
-    if($check_pass===$final_verify_pass){
+    if(hrisVerify($_POST['verify_pass'],$check_pass)){
         
         $updateUser = 'UPDATE useraccount SET fname = :fname, lname = :lname, email = :email, contact_num = :contact_num WHERE user_id = :user_id';
         $conn->prepare($updateUser)->execute(['fname' => $fname, 'lname' => $lname, 'email' => $email, 'contact_num' => $contact_num, 'user_id' => $session_id]);
@@ -43,11 +41,8 @@
     if(isset($_POST['updateAccountUname'])){
     $username=$_POST['username'];
     
-    $safe_vPass=md5($_POST['verify_pass']);
-    $saltV="a1Bz20ydqelm8m1wql";
-    $final_verify_pass=$saltV.$safe_vPass;
         
-    if($check_pass===$final_verify_pass){
+    if(hrisVerify($_POST['verify_pass'],$check_pass)){
         
         $updateUser = 'UPDATE useraccount SET username = :username WHERE user_id = :user_id';
         $conn->prepare($updateUser)->execute(['username' => $username, 'user_id' => $session_id]);
@@ -77,17 +72,12 @@
     $new_pass=$_POST['new_pass'];
     $new_pass2=$_POST['new_pass2'];
     
-    $safe_vPass=md5($_POST['verify_pass']);
-    $saltV="a1Bz20ydqelm8m1wql";
-    $final_verify_pass=$saltV.$safe_vPass;
     
     
-    $safe_newPass=md5($new_pass);
-    $saltNew="a1Bz20ydqelm8m1wql";
-    $final_newPass=$saltNew.$safe_newPass;
+    $final_newPass=password_hash($new_pass,PASSWORD_DEFAULT);
     
     
-    if($check_pass===$final_verify_pass){
+    if(hrisVerify($_POST['verify_pass'],$check_pass)){
     
     if($new_pass===$new_pass2){
         

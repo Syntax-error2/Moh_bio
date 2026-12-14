@@ -25,7 +25,7 @@ if ($user_row) {
     $session_access = $user_row['access'];
     $_SESSION['useraccess'] = $user_row['access'];
     
-    if ($user_row['access'] === 'Admin') {
+    if ($user_row['access'] === 'Admin' || $user_row['access'] === 'Administrator') {
         $_SESSION['allowed_modules'] = ['hris', 'payroll'];
     } else {
         $_SESSION['allowed_modules'] = explode(',', (string)($user_row['module_access'] ?? ''));

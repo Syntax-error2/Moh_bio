@@ -251,7 +251,7 @@ $page_title = $mode === 'edit' ? "Edit Payroll Profile" : "View Payroll Profile"
 
 <?php include('menu_sidebar.php'); ?>
 
-<div class="page">
+<div class="page hr-module hr-payroll">
 
     <?php include('navbar_header.php'); ?>
     

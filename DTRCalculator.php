@@ -2,6 +2,8 @@
 // DTRCalculator.php
 // Centralized engine for bulk-fetching DTR logs and calculating tardiness/undertime
 
+require_once __DIR__ . '/dtr_holidays.php';
+
 class DTRCalculator {
     private $conn;
 
@@ -46,36 +48,30 @@ class DTRCalculator {
         while ($row = $leave_stmt->fetch(PDO::FETCH_ASSOC)) {
             $leaves[$row['logDate']] = true;
         }
-        // 3. Bulk Fetch Holidays/Activity Calendar
-        $hol_stmt = $this->conn->prepare("SELECT completeDate, event_title FROM activity_calendar WHERE status='Approved' AND completeDate BETWEEN ? AND ?");
-        $hol_stmt->execute([$startDate, $endDate]);
-        $holidays = [];
-        while ($row = $hol_stmt->fetch(PDO::FETCH_ASSOC)) {
-            $holidays[$row['completeDate']] = $row['event_title'];
-        }
-
         // 4. Calculate Days
         for ($i = 1; $i <= $daysInMonth; $i++) {
             $date = sprintf("%04d-%02d-%02d", $year, $month, $i);
             $dayName = date('l', strtotime($date));
-            $isHoliday = isset($holidays[$date]);
+            $holiday = dtrHolidayForDate($this->conn, $date);
+            $isHoliday = dtrIsNonWorkingHoliday($holiday);
             $isOnLeave = isset($leaves[$date]);
             
             $dayData = [
                 'date' => $date,
                 'day_name' => $dayName,
                 'is_holiday' => $isHoliday,
+                'holiday_label' => $holiday === null ? null : dtrHolidayLabel($holiday),
                 'is_on_leave' => $isOnLeave,
                 'schedule' => $schedules[$dayName] ?? null,
                 'logs' => $bioLogs[$date] ?? [],
                 'late_mins' => 0
             ];
 
-            if ($dayData['schedule'] && !$isOnLeave) {
+            if ($dayData['schedule'] && !$isOnLeave && !$isHoliday) {
                 $sched = $dayData['schedule'];
                 $logs = $dayData['logs'];
                 
-                if (count($logs) == 0 && !$isHoliday) {
+                if (count($logs) == 0) {
                     $summary['total_absent_days']++;
                 } else {
                     // AM IN

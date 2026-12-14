@@ -4,10 +4,11 @@
 <?php
 
  
-include('session.php');  
+include('session.php');
+require_once __DIR__ . '/dtr_holidays.php';
 //error_reporting(0);
 
-  $get_RFTag_id=$_GET['RFTag_id'];
+  $get_RFTag_id=($_GET['RFTag_id'] ?? '');
   $selectedMM=substr($_GET['dateFrom'], 5,2);
   $selectedYYYY=substr($_GET['dateFrom'], 0,4);
  
@@ -191,9 +192,9 @@ include('header_print.php');
     
   <tr style="font-weight: light; font-size: 14px">
     
-    <td rowspan="2" style="width:6%;"><center><strong>DAY</strong></center></td>
-    <td colspan="2" style="width:42%;"><center><strong>AM</strong></center></td>
-    <td colspan="2" style="width:42%;"><center><strong>PM</strong></center></td>
+    <td rowspan="2" style="width:14%;"><center><strong>DAY</strong></center></td>
+    <td colspan="2" style="width:38%;"><center><strong>AM</strong></center></td>
+    <td colspan="2" style="width:38%;"><center><strong>PM</strong></center></td>
     <td colspan="2" style="width:10%;"><center><strong><small>LATE &amp; UNDERTIME</small></strong></center></td>
     
   </tr>
@@ -201,12 +202,12 @@ include('header_print.php');
   <tr style="font-weight: light; font-size: 14px">
     
      
-    <td style="width:16%;"><center>&nbsp;&nbsp;Arrival&nbsp;&nbsp;</center></td>
-    <td style="width:16%;"><center>Departure</center></td>
-    <td style="width:16%;"><center>&nbsp;&nbsp;Arrival&nbsp;&nbsp;</center></td>
-    <td style="width:16%;"><center>Departure</center></td>
-    <td style="width:8%;"><center>Hours</center></td>
-    <td style="width:8%;"><center>Min.</center></td>
+    <td style="width:19%;"><center>&nbsp;&nbsp;Arrival&nbsp;&nbsp;</center></td>
+    <td style="width:19%;"><center>Departure</center></td>
+    <td style="width:19%;"><center>&nbsp;&nbsp;Arrival&nbsp;&nbsp;</center></td>
+    <td style="width:19%;"><center>Departure</center></td>
+    <td style="width:5%;"><center>Hours</center></td>
+    <td style="width:5%;"><center>Min.</center></td>
   </tr>
  
 <?php
@@ -226,17 +227,26 @@ include('header_print.php');
     
   <tr>
  
-    <td>
+    <td style="text-align: center; white-space: nowrap; padding: 4px 1px; font-size: 10px;">
     <?php
     
     $timestamp = strtotime($logDateCtr);
     $dayName=date('l', $timestamp);
     $dayName2=substr($dayName, 0,3);
-    echo substr($logDateCtr, 3, 2);
+    echo date('d/m/y', $timestamp);
+    $holiday = dtrHolidayForDate($conn, date('Y-m-d', $timestamp));
+    if ($holiday && !dtrIsNonWorkingHoliday($holiday)) {
+        echo '<br>' . dtrHolidayMarker(dtrHolidayLabel($holiday));
+    }
     
     ?>
     </td>
     
+    <?php if (dtrIsNonWorkingHoliday($holiday)) { ?>
+        <td colspan="6" style="background-color: #dcfce7; text-align: center;">
+            <?php echo dtrHolidayMarker(dtrHolidayLabel($holiday)); ?>
+        </td>
+    <?php } else { ?>
     <!-- AM IN -->
     <td> </td>
     
@@ -256,6 +266,7 @@ include('header_print.php');
     
     <td> </td>
      
+    <?php } ?>
 </tr>
 <?php } ?>
 

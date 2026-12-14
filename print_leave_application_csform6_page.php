@@ -1,5 +1,5 @@
 <?php
-include('session.php');
+if (!defined('ESS_PRINT')) include('session.php');
 
 // Get leave application ID from URL
 $leave_application_id = isset($_GET['id']) ? intval($_GET['id']) : 0;

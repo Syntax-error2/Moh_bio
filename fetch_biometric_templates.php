@@ -14,7 +14,7 @@ try {
     ")->fetchAll(PDO::FETCH_KEY_PAIR);
 } catch (Exception $e) {}
 
-$stmt = $conn->query("SELECT p.personnel_id, p.RFTag_id, p.biometric_id, p.fingerprint_template FROM personnels p JOIN emp_status es ON es.empStat_id = p.empStat_id WHERE es.status = 'Active' AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ') AND p.fingerprint_template IS NOT NULL AND p.fingerprint_template != ''");
+$stmt = $conn->query("SELECT p.personnel_id, p.RFTag_id, p.biometric_id, p.fingerprint_template FROM personnels p LEFT JOIN emp_status es ON es.empStat_id = p.empStat_id WHERE (es.status IS NULL OR TRIM(es.status) = 'Active' OR TRIM(es.status) = '') AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ' OR p.separation_date NOT REGEXP '[0-9]{4}') AND p.fingerprint_template IS NOT NULL AND p.fingerprint_template != ''");
 
 $primaryTemplates = [];
 $secondaryTemplates = [];

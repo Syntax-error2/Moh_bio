@@ -2,14 +2,21 @@
 include('session.php');
 include('dbcon.php');
 include('myFunctions.php');
+require_once __DIR__ . '/dtr_day_status.php';
 
 if (!isset($_GET['date']) || !isset($_GET['do_id'])) {
     die("Parameters missing.");
 }
 
-$dateFilter = date('Y-m-d', strtotime($_GET['date']));
-$pl_filterDate = date('m/d/Y', strtotime($_GET['date']));
-$dateDisplay = date('F d, Y', strtotime($_GET['date']));
+$reportTimestamp = strtotime((string)$_GET['date']);
+if ($reportTimestamp === false) {
+    http_response_code(400);
+    exit('Invalid report date.');
+}
+$dateFilter = date('Y-m-d', $reportTimestamp);
+$dateDisplay = date('F d, Y', $reportTimestamp);
+$holiday = dtrHolidayForDate($conn, $dateFilter);
+$isNonWorkingHoliday = dtrIsNonWorkingHoliday($holiday);
 $do_id = $_GET['do_id'];
 
 // Get Office Name
@@ -41,8 +48,8 @@ foreach($bio_dtr as $b) {
     $logs_by_pid[$pid][] = $b;
 }
 
-$pl_filterDate1 = date('m/d/Y', strtotime($_GET['date']));
-$pl_filterDate2 = date('Y-m-d', strtotime($_GET['date']));
+$pl_filterDate1 = date('m/d/Y', $reportTimestamp);
+$pl_filterDate2 = $dateFilter;
 
 if (!function_exists('isDateWithinRange')) {
     function isDateWithinRange($checkDateYmd, $dateRangeStr) {
@@ -117,12 +124,12 @@ foreach($personnel_logs as $pl) {
             if (!isset($manual_logs_by_rf[$rf])) { $manual_logs_by_rf[$rf] = []; }
             $manual_logs_by_rf[$rf][] = $pl;
         }
-        if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'REST DAY']))) {
+        if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'Biometric Overnight Out', 'REST DAY']))) {
             $remarks_by_rf[$rf] = $pl;
         }
     }
     $name_key = strtoupper(trim($pl['lname']) . '|' . trim($pl['fname']));
-    if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'REST DAY']))) {
+    if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'Biometric Overnight Out', 'REST DAY']))) {
         $remarks_by_name[$name_key] = $pl;
     }
 }
@@ -155,6 +162,8 @@ $total_personnel = count($personnels);
 $total_am_present = 0;
 $total_pm_present = 0;
 $total_present = 0;
+$total_punch_review = 0;
+$report_now = time();
 $total_travel = 0;
 $total_leave = 0;
 $total_absent = 0;
@@ -175,8 +184,24 @@ foreach($personnels as $nc_row) {
     $am_out = '---';
     $pm_in = '---';
     $pm_out = '---';
+    $punch_review = '';
     
-    if (isset($logs_by_pid[$pid])) {
+    $isShifting = dtrIsShiftingPersonnel($conn, (int)$nc_row['do_id'], (int)$nc_row['shift_id']);
+    if ($isShifting) {
+        $normalized = dtrNormalizeShiftingRange(
+            $conn, (int)$pid, (string)$rfid, (string)$bioid, $dateFilter, $dateFilter,
+            (int)$nc_row['do_id'], (int)$nc_row['shift_id']
+        );
+        $punch_review = dtrDailyShiftingReviewLabel($normalized['days'][$dateFilter] ?? [], $dateFilter, $report_now);
+        if ($punch_review !== '') {
+            $total_punch_review++;
+        }
+        $punches = $normalized['personnel_logs'][$dateFilter] ?? [];
+        $am_in = isset($punches['AM IN']) ? date('h:i a', strtotime($punches['AM IN']['logTime'])) : '---';
+        $am_out = isset($punches['AM OUT']) ? date('h:i a', strtotime($punches['AM OUT']['logTime'])) : '---';
+        $pm_in = isset($punches['PM IN']) ? date('h:i a', strtotime($punches['PM IN']['logTime'])) : '---';
+        $pm_out = isset($punches['PM OUT']) ? date('h:i a', strtotime($punches['PM OUT']['logTime'])) : '---';
+    } elseif (isset($logs_by_pid[$pid])) {
         foreach($logs_by_pid[$pid] as $log) {
             if ($log['time_in'] && $log['time_in'] != '00:00:00') {
                 if ($log['time_in'] < '12:00:00' && $am_in == '---') $am_in = date("h:i a", strtotime($log['time_in']));
@@ -189,8 +214,9 @@ foreach($personnels as $nc_row) {
         }
     }
     
-    if (!empty($rfid) && isset($manual_logs_by_rf[$rfid])) {
+    if (!$isShifting && !empty($rfid) && isset($manual_logs_by_rf[$rfid])) {
         foreach($manual_logs_by_rf[$rfid] as $ml) {
+            if (!dtrIsValidPunchTime($ml['logTime'] ?? '')) continue;
             $mlTimeStr = date("h:i a", strtotime($ml['logTime']));
             if ($ml['logFlow'] == 'AM IN') { $am_in = $mlTimeStr; }
             if ($ml['logFlow'] == 'AM OUT') { $am_out = $mlTimeStr; }
@@ -300,6 +326,10 @@ foreach($personnels as $nc_row) {
         if ($has_pm) $total_pm_present++;
         $status = 'PRESENT';
     } 
+    elseif ($isNonWorkingHoliday) {
+        $status = 'HOLIDAY';
+        $remark_label = dtrHolidayLabel($holiday);
+    }
     // 5. True Absent (no punches, no travel, no leave)
     else {
         $is_whole_absent = true;
@@ -323,6 +353,7 @@ foreach($personnels as $nc_row) {
         'is_on_leave' => $is_on_leave,
         'is_whole_absent' => $is_whole_absent,
         'status' => $status,
+        'punch_review' => $punch_review,
         'remark_label' => $remark_label
     ];
 }
@@ -424,6 +455,9 @@ foreach($personnels as $nc_row) {
             <h4><strong>DAILY OFFICE ATTENDANCE</strong></h4>
             <h5><?php echo $officeName; ?></h5>
             <h5>Date: <?php echo $dateDisplay; ?></h5>
+            <?php if ($holiday) { ?>
+                <p><?php echo dtrHolidayMarker(dtrHolidayLabel($holiday)); ?></p>
+            <?php } ?>
         </div>
 
         <!-- Attendance Summary Box per Office -->
@@ -434,6 +468,7 @@ foreach($personnels as $nc_row) {
                         <tr>
                             <th>Total Active Personnel</th>
                             <th style="color: #28a745;">Total Present</th>
+                            <th style="color: #856404;">Punch Records for Review</th>
                             <th style="color: #007bff;">On Travel / Leave</th>
                             <th>AM Present</th>
                             <th>PM Present</th>
@@ -444,6 +479,7 @@ foreach($personnels as $nc_row) {
                         <tr>
                             <td><?php echo $total_personnel; ?></td>
                             <td style="color: #28a745;"><?php echo $total_present; ?></td>
+                            <td style="color: #856404;"><?php echo $total_punch_review; ?></td>
                             <td style="color: #007bff;">
                                 <?php echo ($total_travel + $total_leave); ?>
                                 <?php if(($total_travel + $total_leave) > 0) { ?>
@@ -529,7 +565,14 @@ foreach($personnels as $nc_row) {
                         <?php } elseif ($is_leave) { ?>
                             <span class="badge ml-2" style="font-size: 10px; font-weight: bold; color: #856404;">[ON LEAVE: <?php echo htmlspecialchars($row['remark_label']); ?>]</span>
                         <?php } elseif (!empty($row['remark_label'])) { ?>
-                            <span class="badge text-info ml-2" style="font-size: 10px; font-weight: bold;">[<?php echo htmlspecialchars($row['remark_label']); ?>]</span>
+                            <?php if ($row['status'] === 'HOLIDAY') {
+                                echo dtrHolidayMarker('HOLIDAY');
+                            } else { ?>
+                                <span class="badge text-info ml-2" style="font-size: 10px; font-weight: bold;">[<?php echo htmlspecialchars($row['remark_label']); ?>]</span>
+                            <?php } ?>
+                        <?php } ?>
+                        <?php if ($row['punch_review'] !== '') { ?>
+                            <strong class="d-block" style="color: #856404;"><?php echo htmlspecialchars($row['punch_review']); ?></strong>
                         <?php } ?>
                     </td>
                     <td class="text-center"><?php echo $display_am_in; ?></td>

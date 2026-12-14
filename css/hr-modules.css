@@ -1,0 +1,191 @@
+/* Interior screens only. These rules are excluded from printed reports. */
+.hr-module {
+    --rule: #dbe1e6;
+    --secondary: #526170;
+    --heading: #26323d;
+    --action: #176936;
+}
+.hr-module .card:not(.bg-primary,.bg-success,.bg-info,.bg-danger,.bg-warning) {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: none;
+}
+.hr-module .card-header { padding: 16px 18px; }
+.hr-module .card-header.d-flex,
+.hr-module .modal-footer,
+.hr-module .record-heading,
+.hr-module .filter-actions,
+.hr-module .record-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.hr-module .card-header h4, .hr-module .record-heading h4,
+.hr-module .page-title-block h2, .hr-module .payroll-heading {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.16rem;
+    line-height: 1.35;
+}
+.hr-module .record-heading { justify-content: space-between; margin-bottom: 16px; }
+.hr-module .record-filters { flex: 1 1 0; align-items: end; gap: 12px; min-width: 0; }
+.hr-module .record-filters h4 { flex-basis: 100%; }
+.hr-module .record-filters label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    margin: 0;
+    min-width: 0;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--secondary);
+}
+.hr-module .record-filters .form-control { min-width: 0; width: 100%; height: 40px; font-size: .91rem; }
+.hr-module .record-filters .office-select { flex: 1 1 260px; max-width: 460px; }
+.hr-module .record-filters .log-date { width: 180px; }
+.hr-module .filter-actions { gap: 8px; }
+.hr-module .filter-actions .btn { min-height: 40px; font-size: .89rem; padding: 9px 14px; }
+.hr-module .filter-actions .btn i { margin-right: 4px; }
+.hr-module .filter-actions .btn-secondary { background: white; color: #334155; border-color: #bfc9d2; }
+.hr-module .filter-actions .btn-secondary:hover { background: #eef2f5; }
+.hr-module .filter-actions .btn-info { background: #176d80; border-color: #176d80; color: white; }
+.hr-module .filter-actions .btn-info:hover { background: #11586a; }
+.hr-module .form-control:focus {
+    border-color: #207739;
+    box-shadow: 0 0 0 3px rgba(32,119,57,.13);
+}
+.hr-module .table-responsive { max-width: 100%; overscroll-behavior-inline: contain; }
+.hr-module .dataTables_wrapper { font-size: .9rem; margin-bottom: 14px; }
+.hr-module .dataTables_wrapper :is(.dataTables_filter,.dataTables_length) { margin: 6px 0; }
+.hr-module .dataTables_wrapper :is(input,select) { border: 1px solid #bdc9d2; padding: 6px; border-radius: 3px; }
+.hr-module .table-responsive > .table, .hr-module table.display { font-size: .9rem; }
+.hr-module table.display tbody td { border-width: 0 0 1px; vertical-align: middle; }
+.hr-module .table-responsive .table td { vertical-align: middle; }
+.hr-module .table-responsive .table thead th { vertical-align: middle; }
+.hr-module .modal-content { border: 0; border-radius: 5px; }
+.hr-module .modal-title { font-size: 1.05rem; font-weight: 700; }
+.hr-module .modal-body .form-control { max-width: 100%; }
+.hr-module :is(.btn, a, select):focus-visible { outline: 2px solid #176936; outline-offset: 2px; }
+
+/* Attendance and log validation */
+.hr-attendance .log-views { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.hr-attendance .log-views a {
+    background: white;
+    border: 1px solid #bdc9d2;
+    border-radius: 4px;
+    color: var(--action);
+    padding: 9px 14px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+.hr-attendance .log-views a[aria-current] { background: #393836; color: white; border-color: #393836; }
+.hr-attendance #monthlyLogTable { min-width: 760px; font-size: .83rem; }
+.hr-attendance #monthlyLogTable > tbody:first-child > tr:first-child > td {
+    background: #eef2f5;
+    color: var(--heading);
+    padding: 12px 6px;
+}
+.hr-attendance #monthlyLogTable .log-row:hover { background: #edf7ef; }
+.hr-attendance #logTabs { gap: 4px; padding-inline: 15px; }
+.hr-attendance #logTabs .nav-link { color: var(--action); font-size: .92rem; }
+.hr-attendance #logTabs .nav-link.active { color: #fff; background: #393836; }
+.hr-attendance .transfer-panel { padding: 18px; margin: 0; overflow-wrap: anywhere; }
+.hr-attendance .transfer-panel h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; }
+.hr-attendance .transfer-panel .page-statistics-left { padding-inline: 0; }
+.hr-attendance .transfer-panel input[type=file] { max-width: 100%; }
+.hr-attendance .transfer-panel .btn-block { white-space: normal; }
+
+/* Leave, travel and overtime */
+.hr-requests .travel-tools { flex: 1 1 0; min-width: 0; }
+.hr-requests .card-body > .record-filters + .table-responsive { margin-top: 18px; }
+.hr-requests .count-title { align-items: center; min-width: 0; }
+.hr-requests .count-title .name { overflow-wrap: anywhere; }
+.hr-requests .count-title .number { font-variant-numeric: tabular-nums; }
+.hr-requests form[action="review_overtime.php"] button { margin-block: 3px; }
+
+/* Payroll home, template library and payroll runs */
+.hr-payroll .payroll-overview { padding: 24px 0; }
+.hr-payroll .payroll-heading { font-size: 1.45rem; margin-bottom: 18px; }
+.hr-payroll :is(.dashboard-card,.stat-box,.stat-card,.stats-card,.quick-link-card,.filter-section) {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 16px;
+    color: var(--heading);
+    box-shadow: none;
+    min-width: 0;
+}
+.hr-payroll :is(.stat-card,.stat-box,.stats-card) { height: 100%; overflow-wrap: anywhere; }
+.hr-payroll :is(.stat-value,.stat-box h3,.stats-card h3) {
+    color: var(--action);
+    font-size: clamp(1.18rem, 1.75vw, 1.7rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+}
+.hr-payroll :is(.stat-label,.stat-box p,.stats-card p,.quick-link-card p) {
+    font-size: .85rem;
+    margin: 4px 0 0;
+    color: var(--secondary);
+}
+.hr-payroll .quick-link-card {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    column-gap: 10px;
+    height: 100%;
+    align-content: center;
+    text-decoration: none;
+}
+.hr-payroll .quick-link-card i { color: var(--action); font-size: 1.2rem; }
+.hr-payroll .quick-link-card h4 { margin: 0; color: var(--action); font-size: 1rem; font-weight: 700; }
+.hr-payroll .quick-link-card p { grid-column: 2; }
+.hr-payroll .quick-link-card:hover { border-color: var(--action); background: #f7fcf8; }
+.hr-payroll .payroll-guide { color: var(--action); font-weight: 600; }
+.hr-payroll .payroll-overview .row { row-gap: 12px; }
+.hr-payroll .payroll-overview .row + .row:not(.mt-4) { margin-top: 12px; }
+.hr-payroll .profile-card { border-radius: 4px; padding: 16px; }
+.hr-payroll .profile-header, .hr-payroll .profile-stats { flex-wrap: wrap; gap: 8px; }
+.hr-payroll .profile-title { font-size: 1.05rem; overflow-wrap: anywhere; }
+.hr-payroll .profile-type-badge { border-radius: 3px; }
+.hr-payroll .filter-section form { row-gap: 10px; }
+.hr-payroll .filter-section .form-control { max-width: 100%; }
+.hr-payroll #payrollTable { font-variant-numeric: tabular-nums; }
+.hr-payroll #payrollTable .table-action-btn { margin-block: 2px; }
+.hr-payroll .stats-row { margin-bottom: 0; }
+
+/* Account, office and user settings */
+.hr-settings :is(#usersTable,#auditTable) { margin-top: 12px; font-size: .9rem; }
+.hr-settings :is(#usersTable,#auditTable) thead th { background: #eef2f5; color: var(--heading); }
+.hr-settings .form-horizontal .form-group { margin-bottom: 16px; }
+.hr-settings .form-horizontal .form-control-label { font-weight: 600; font-size: .9rem; }
+.hr-settings .form-horizontal input[type=file] { max-width: 100%; }
+.hr-settings #fullBackupForm { margin: 14px 16px !important; }
+
+@media (min-width: 768px) and (max-width: 1300px) {
+    .hr-payroll .stats-row > div { flex: 0 0 33.333%; max-width: 33.333%; }
+    .hr-payroll .payroll-overview .col-md-3 { flex: 0 0 50%; max-width: 50%; }
+}
+@media (max-width: 767px) {
+    .hr-module .card-header, .hr-module .card-body { padding: 14px; }
+    .hr-module .card-header.d-flex:has(.record-filters) { align-items: flex-start !important; }
+    .hr-module .record-filters > label { flex: 1 1 158px; }
+    .hr-module .record-filters .filter-actions { flex-basis: 100%; }
+    .hr-module .filter-actions .btn { padding-inline: 10px; }
+    .hr-module .card-header .btn { white-space: normal; }
+    .hr-module .dataTables_wrapper .dataTables_filter input { max-width: 55vw; }
+    .hr-module .dataTables_wrapper .pagination { flex-wrap: wrap; }
+    .hr-module .modal-dialog { margin: 10px; }
+    .hr-module .modal-body { padding: 14px; overflow-wrap: anywhere; }
+    .hr-module .modal-footer { justify-content: flex-end; gap: 6px; }
+    .hr-module .modal-footer .btn { margin: 0; white-space: normal; }
+    .hr-module .page-title-block .text-right,
+    .hr-module .row > .col-md-4.text-right { text-align: left !important; margin-top: 10px; }
+    .hr-module .form-inline .form-group { max-width: 100%; }
+    .hr-payroll .filter-section .form-inline { align-items: stretch; flex-direction: column; }
+    .hr-payroll .filter-section .form-group { margin-right: 0 !important; }
+    .hr-payroll .stats-row > div { flex: 0 0 50%; max-width: 50%; margin-bottom: 12px !important; }
+    .hr-payroll .stats-row > div:nth-child(4) { flex-basis: 100%; max-width: 100%; order: 1; }
+    .hr-settings .form-horizontal .form-control-label { margin-bottom: 5px; }
+    .hr-attendance .transfer-panel { padding: 12px; }
+}

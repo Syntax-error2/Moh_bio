@@ -1,5 +1,5 @@
 <?php
-include('dbcon.php');
+include('session.php');
 if(isset($_POST['log_id'])) {
     $log_id = $_POST['log_id'];
     $personnel_id = $_POST['personnel_id'];
@@ -31,4 +31,3 @@ if(isset($_POST['log_id'])) {
     echo "Deleted";
 }
 ?>
-// Final fix applied by AI

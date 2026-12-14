@@ -1,8 +1,8 @@
                 <!-- edit Class Modal -->
-                  <div id="print_monthly_LV<?php echo $personnel_id; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" class="modal fade text-left">
+                  <div id="print_monthly_LV<?php echo $directoryModalId ?? $staff_row['RFTag_id']; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" class="modal fade text-left">
                     <div role="document" class="modal-dialog">
                       <div class="modal-content">
-                      <form target="_blank" action="checkPrintDetails.php?dept=<?php echo $_GET['dept']; ?>&RFTag_id=<?php echo !empty($staff_row['RFTag_id']) ? $staff_row['RFTag_id'] : $staff_row['biometric_id']; ?>" method="POST">
+                      <form target="_blank" action="checkPrintDetails.php?dept=<?php echo isset($directoryModalId) ? (int)$staff_row['do_id'] : ($_GET['dept'] ?? ''); ?>&RFTag_id=<?php echo $staff_row['RFTag_id']; ?>" method="POST">
                        
                         <div class="modal-header">
                           <h5 id="exampleModalLabel" class="modal-title">PRINT MONTHLY LOG VALIDATION</h5>
@@ -19,7 +19,7 @@
                                         <div class="row">
                                           <div class="col-md-12">
                                              <label>Select Date</label>
-                                            <input type="month" name="dateFrom" class="form-control" />
+                                            <input type="month" name="dateFrom" value="<?php echo date('Y-m'); ?>" required class="form-control" />
                                           </div>
                                         </div>
                                 </div> 

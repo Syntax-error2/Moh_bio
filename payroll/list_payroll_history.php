@@ -31,27 +31,6 @@ $page_title = "Payroll History";
         .stats-row {
             margin-bottom: 20px;
         }
-        .stat-card {
-            background: white;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            text-align: center;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .stat-value {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #33b35a;
-        }
-        .stat-label {
-            color: #6c757d;
-            font-size: 0.9rem;
-            margin-top: 5px;
-        }
         .status-badge {
             padding: 5px 12px;
             border-radius: 12px;
@@ -80,7 +59,7 @@ $page_title = "Payroll History";
 
 <?php include('menu_sidebar.php'); ?>
 
-<div class="page">
+<div class="page hr-module hr-payroll">
 
 <?php include('navbar_header.php'); ?>
 
@@ -196,7 +175,7 @@ $page_title = "Payroll History";
             </div>
             
             <div class="form-group col-md-1">
-                <button type="submit" class="btn btn-primary btn-block"><i class="fa fa-filter"></i></button>
+                <button type="submit" class="btn btn-primary btn-block" aria-label="Apply payroll filters" title="Apply filters"><i class="fa fa-filter"></i></button>
                 <a href="list_payroll_history.php" class="btn btn-secondary btn-block mt-1"><i class="fa fa-refresh"></i></a>
             </div>
         </form>

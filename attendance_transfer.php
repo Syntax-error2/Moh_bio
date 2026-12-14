@@ -103,7 +103,7 @@ function at_html($value): string { return htmlspecialchars((string)$value, ENT_Q
 <?php include __DIR__ . '/header.php'; ?>
 <body>
 <?php include __DIR__ . '/menu_sidebar.php'; ?>
-<div class="page">
+<div class="page hr-module hr-attendance">
 <?php include __DIR__ . '/navbar_header.php'; ?>
 <div class="breadcrumb-holder"><div class="container-fluid"><ul class="breadcrumb"><li class="breadcrumb-item"><a href="home.php">Home</a></li><li class="breadcrumb-item active">Attendance Transfer</li></ul></div></div>
 <section class="statistics"><div class="container-fluid" style="padding-top:24px">

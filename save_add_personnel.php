@@ -480,18 +480,12 @@ if(isset($_POST['updateLoginSettings']))
     $username=$_POST['username'];
     $password=$_POST['password'];
     
-    $safe_pass=md5($password);
-    $salt="a1Bz20ydqelm8m1wql";
-    $final_pass=$salt.$safe_pass;
-    
-    $safe_pass_check_pass=md5($_POST['current_password']);
-    $salt="a1Bz20ydqelm8m1wql";
-    $final_current_pass=$salt.$safe_pass_check_pass;
-    
-    if($check_pass==$final_current_pass){
-        
-    $perDataCHK_query = $conn->query("SELECT * FROM useraccount WHERE username='$username' AND password='$final_pass'");
-    if($perDataCHK_query->rowCount()>0){
+    require_once 'ess/password.php';
+    $final_pass=password_hash($password,PASSWORD_DEFAULT);
+    if(hrisVerify($_POST['current_password'],$check_pass)){
+    $perDataCHK_query = $conn->prepare("SELECT 1 FROM useraccount WHERE username=? AND personnel_id<>? UNION SELECT 1 FROM ess_accounts WHERE username=?");
+    $perDataCHK_query->execute([$username,$personnel_id,$username]);
+    if($perDataCHK_query->fetchColumn()){
         
          ?>
  
@@ -505,7 +499,7 @@ if(isset($_POST['updateLoginSettings']))
     }else{  
          
          
-    $conn->query("UPDATE useraccount SET do_id='$dept', username='$username', password='$final_pass' WHERE personnel_id='$personnel_id'");
+    $conn->prepare("UPDATE useraccount SET do_id=?, username=?, password=? WHERE personnel_id=?")->execute([$dept,$username,$final_pass,$personnel_id]);
     
     
     ?>

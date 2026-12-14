@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
     <?php
   
    include('session.php');
+   require_once __DIR__ . '/dtr_day_status.php';
    
    include('header.php');
    
@@ -14,24 +15,40 @@
     $day=date("l"); //Mon-Sun
     
     if(isset($_POST['filterDateBtn'])){
-        $filterDate=$_POST['reportDate'];
-        $filterOffice=$_POST['reportOffice'];
+        $filterDate = trim((string)($_POST['reportDate'] ?? date('Y-m-d')));
+        $filterDateEnd = trim((string)($_POST['reportDateEnd'] ?? $filterDate));
+        $filterOffice = (int)($_POST['reportOffice'] ?? 0);
     } elseif(isset($_GET['date']) && isset($_GET['do_id'])) {
-        $filterDate=$_GET['date'];
-        $filterOffice=$_GET['do_id'];
+        $filterDate = trim((string)$_GET['date']);
+        $filterDateEnd = trim((string)($_GET['end_date'] ?? $filterDate));
+        $filterOffice = (int)$_GET['do_id'];
     } else {
-        $filterDate=date('m/d/Y');
-        $filterOffice="";
+        $filterDate = date('Y-m-d');
+        $filterDateEnd = $filterDate;
+        $filterOffice = 0;
     }
+
+    $tsStartFilter = strtotime($filterDate);
+    $tsEndFilter = strtotime($filterDateEnd);
+    if (!$tsStartFilter) $tsStartFilter = time();
+    if (!$tsEndFilter || $tsEndFilter < $tsStartFilter) $tsEndFilter = $tsStartFilter;
+    // Cap date range to 62 days max
+    if (($tsEndFilter - $tsStartFilter) > (62 * 86400)) {
+        $tsEndFilter = $tsStartFilter + (62 * 86400);
+    }
+    $startYmd = date('Y-m-d', $tsStartFilter);
+    $endYmd = date('Y-m-d', $tsEndFilter);
+    $is_range_mode = ($startYmd !== $endYmd);
+    $filterDateDisplay = $is_range_mode ? (date('m/d/Y', $tsStartFilter) . ' - ' . date('m/d/Y', $tsEndFilter)) : date('m/d/Y', $tsStartFilter);
     
     if(isset($_POST['print_per_office'])){ 
-        $printDate = $_POST['reportDate'];
-        $printOffice = $_POST['reportOffice'];
-        if ($printOffice != '') {
+        $printDate = date('m/d/Y', strtotime((string)($_POST['reportDate'] ?? date('Y-m-d'))) ?: $tsStartFilter);
+        $printOffice = (int)($_POST['reportOffice'] ?? 0);
+        if ($printOffice > 0) {
     ?>
     
     <script>
-    window.open('print_per_office_view.php?date=<?php echo $printDate; ?>&do_id=<?php echo $printOffice; ?>', '_blank');
+    window.open('print_per_office_view.php?date=<?php echo urlencode($printDate); ?>&do_id=<?php echo $printOffice; ?>', '_blank');
     window.location='log_validation_per_office.php';
     </script>
     
@@ -45,11 +62,11 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-attendance">
     
     <?php include('navbar_header.php');
     
-    if($session_access==='Administrator'){ ?>
+    if (in_array($session_access, ['Admin', 'Administrator'], true)) { ?>
     
         <!-- Breadcrumb-->
       <div class="breadcrumb-holder">
@@ -67,71 +84,46 @@
           <div class="row">
             <div class="col-lg-12 col-md-12">
 
-            <div class="col-lg-12" style="margin-bottom: 12px;">
-            <a class="btn btn-primary" style="color: white; font-weight: bold;" href="log_validation_viewer.php">ALL BIOMETRIC LOGS</a>
-            <a class="btn btn-success" style="color: white; font-weight: bold;" href="log_validation_per_office.php">PER OFFICE VIEW</a>
-            </div>
+            <nav class="log-views" aria-label="Log views">
+              <a href="log_validation_viewer.php">All biometric logs</a>
+              <a href="log_validation_per_office.php" aria-current="page">By office</a>
+            </nav>
                    
                     
             <!-- kinder 1     -->
               <div id="new-updates" class="card updates recent-updated">
                 <div id="updates-header" class="card-header d-flex justify-content-between align-items-center">
                   
-                  <form method="POST" style="width: 100%;">
-                  <table style="width: 100%;">
-                  <tr>
-                  
-                  <td style="border: none; background-color: white; width: 20%;">
-                  <h4>PER OFFICE VIEW</h4>
-                  </td>
-                  
-                  <td style="border: none; background-color: white; width: 25%;">
-                  <select name="reportDate" class="form-control">
-                  <option><?php echo $filterDate; ?></option>
-                   
-                  <?php
-                  $currentDate="";
-                  $opt_query = $conn->query("SELECT DISTINCT DATE_FORMAT(log_date, '%m/%d/%Y') as logDate FROM bio_dtr ORDER BY log_date DESC");
-                  while ($opt_row = $opt_query->fetch()) 
-                  { 
-                    if($filterDate==$opt_row['logDate']){
-                        
-                    }else{ ?>
-                    <option><?php echo $opt_row['logDate']; ?></option>
-                    <?php
-                    $currentDate=$opt_row['logDate'];
-                    } } ?>
-                  </select>
-                  </td>
-
-                  <td style="border: none; background-color: white; width: 35%;">
+                  <form method="POST" class="record-filters">
+                  <h4>Office attendance</h4>
+                  <label>From<input type="date" name="reportDate" class="form-control" value="<?php echo htmlspecialchars($startYmd); ?>" required /></label>
+                  <label>To<input type="date" name="reportDateEnd" class="form-control" value="<?php echo htmlspecialchars($endYmd); ?>" required /></label>
+                  <label class="office-select">Office or department
                   <select name="reportOffice" class="form-control" required>
-                  <?php 
-                  if(isset($filterOffice) && $filterOffice != '') { 
-                      $off_name_q = $conn->query("SELECT dept_office_name FROM dept_offices WHERE do_id='$filterOffice'");
+                  <?php
+                  if(!empty($filterOffice)) {
+                      $off_name_q = $conn->prepare("SELECT dept_office_name FROM dept_offices WHERE do_id = ?");
+                      $off_name_q->execute([$filterOffice]);
                       $off_name = $off_name_q->fetchColumn();
-                      echo "<option value='$filterOffice'>$off_name</option>"; 
-                  } else { 
-                      echo "<option value=''>-- Select Office --</option>"; 
-                  } 
-                  
+                      echo "<option value='".(int)$filterOffice."'>".htmlspecialchars((string)$off_name)."</option>";
+                  } else {
+                      echo "<option value=''>-- Select Office --</option>";
+                  }
+
                   $opt_off_query = $conn->query("SELECT * FROM dept_offices ORDER BY dept_office_name ASC");
                   while ($off_row = $opt_off_query->fetch()) {
-                      if($filterOffice != $off_row['do_id']){
-                          echo "<option value='".$off_row['do_id']."'>".$off_row['dept_office_name']."</option>";
+                      if((int)$filterOffice !== (int)$off_row['do_id']){
+                          echo "<option value='".(int)$off_row['do_id']."'>".htmlspecialchars($off_row['dept_office_name'])."</option>";
                       }
                   }
                   ?>
                   </select>
-                  </td>
-                  
-                  <td style="border: none; background-color: white; width: 20%; text-align: right;">
-                  <button name="filterDateBtn" class="btn btn-primary" title="Filter"><i class="fa fa-filter"></i></button>
-                  <button name="print_per_office" class="btn btn-info" style="color: white;" title="Print per office view..."><i class="fa fa-print"></i></button>
-                  </td>
-                  </tr>
-                  </table>
-                  </form>
+                  </label>
+                  <div class="filter-actions">
+                    <button name="filterDateBtn" class="btn btn-primary" title="Filter"><i class="fa fa-filter"></i> Apply</button>
+                    <button name="print_per_office" class="btn btn-info" title="Print per office view..."><i class="fa fa-print"></i> Print office logs</button>
+                  </div>
+                </form>
                   <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxContacts" aria-expanded="true" aria-controls="updates-boxContacts"><i class="fa fa-angle-down"></i></a>
                 </div>
                 
@@ -149,6 +141,7 @@
                 $total_am_present = 0;
                 $total_pm_present = 0;
                 $total_present = 0;
+                $total_punch_review = 0;
                 $total_travel = 0;
                 $total_leave = 0;
                 $total_absent = 0;
@@ -213,93 +206,203 @@
                     }
                 }
 
+                $total_all_rows = 0;
                 if ($has_office_selected) {
-                    $db_filterDate = date('Y-m-d', strtotime($filterDate));
-                    $pl_filterDate1 = date('m/d/Y', strtotime($filterDate)); // mm/dd/yyyy
-                    $pl_filterDate2 = date('Y-m-d', strtotime($filterDate)); // YYYY-MM-DD
-                    
+                    // Build list of dates in range
+                    $dates_in_range = [];
+                    for ($tCur = $tsStartFilter; $tCur <= $tsEndFilter; $tCur += 86400) {
+                        $dates_in_range[] = date('Y-m-d', $tCur);
+                    }
+
                     // Fetch active personnel
                     $p_q = $conn->prepare("
                         SELECT p.* 
                         FROM personnels p 
                         LEFT JOIN emp_status es ON p.empStat_id = es.empStat_id
                         WHERE p.do_id = :doid AND es.status = 'Active'
+                          AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ' OR p.separation_date NOT REGEXP '[0-9]')
                         ORDER BY p.lname ASC
                     ");
                     $p_q->execute([':doid' => $filterOffice]);
                     $personnels = $p_q->fetchAll(PDO::FETCH_ASSOC);
 
-                    // Fetch logs for the day
-                    $b_q = $conn->prepare("SELECT * FROM bio_dtr WHERE log_date = :ld");
-                    $b_q->execute([':ld' => $db_filterDate]);
-                    $bio_dtr = $b_q->fetchAll(PDO::FETCH_ASSOC);
-
-                    $logs_by_pid = [];
-                    foreach($bio_dtr as $b) {
-                        $pid = $b['personnel_id'];
-                        if (!isset($logs_by_pid[$pid])) {
-                            $logs_by_pid[$pid] = [];
-                        }
-                        $logs_by_pid[$pid][] = $b;
+                    // Bulk-fetch Rest Days from time_schedules
+                    $rest_days_by_shift = [];
+                    $ts_q = $conn->query("SELECT shift_id, day FROM time_schedules WHERE type = 'Rest Day'");
+                    while ($tsr = $ts_q->fetch(PDO::FETCH_ASSOC)) {
+                        $rest_days_by_shift[(int)$tsr['shift_id']][strtoupper(trim((string)$tsr['day']))] = true;
                     }
-                    
-                    // Fetch manual logs and remarks
-                    $pl_q = $conn->prepare("SELECT * FROM personnel_logs WHERE (logDate = :ld1 OR logDate = :ld2)");
-                    $pl_q->execute([':ld1' => $pl_filterDate1, ':ld2' => $pl_filterDate2]);
-                    $personnel_logs = $pl_q->fetchAll(PDO::FETCH_ASSOC);
-                    
-                    $manual_logs_by_rf = [];
-                    $remarks_by_rf = [];
-                    $remarks_by_name = [];
 
-                    foreach($personnel_logs as $pl) {
-                        $rf = $pl['RFTag_id'];
-                        if (!empty($rf)) {
-                            if (!empty($pl['logFlow'])) {
-                                if (!isset($manual_logs_by_rf[$rf])) { $manual_logs_by_rf[$rf] = []; }
-                                $manual_logs_by_rf[$rf][] = $pl;
-                            }
-                            if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'REST DAY']))) {
-                                $remarks_by_rf[$rf] = $pl;
-                            }
+                    // Bulk-fetch Holidays & Working-Day overrides from activity_calendar
+                    $workday_overrides_ymd = [];
+                    $ac_q = $conn->prepare("SELECT completeDate, status FROM activity_calendar WHERE completeDate BETWEEN :s AND :e");
+                    $ac_q->execute([':s' => $startYmd, ':e' => $endYmd]);
+                    while ($acr = $ac_q->fetch(PDO::FETCH_ASSOC)) {
+                        if ($acr['status'] === 'Add as working day') {
+                            $workday_overrides_ymd[$acr['completeDate']] = true;
                         }
-                        $name_key = strtoupper(trim($pl['lname']) . '|' . trim($pl['fname']));
-                        if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'REST DAY']))) {
-                            $remarks_by_name[$name_key] = $pl;
+                    }
+
+                    // Fetch bio_dtr logs for the entire date range
+                    $b_q = $conn->prepare("SELECT * FROM bio_dtr WHERE log_date BETWEEN :s AND :e");
+                    $b_q->execute([':s' => $startYmd, ':e' => $endYmd]);
+                    $logs_by_date_pid = [];
+                    while ($b = $b_q->fetch(PDO::FETCH_ASSOC)) {
+                        $logs_by_date_pid[$b['log_date']][(int)$b['personnel_id']][] = $b;
+                    }
+
+                    // Fetch manual logs and remarks for the date range
+                    $date_tokens = [];
+                    foreach ($dates_in_range as $dYmd) {
+                        $date_tokens[$dYmd] = true;
+                        $date_tokens[date('m/d/Y', strtotime($dYmd))] = true;
+                    }
+                    $token_list = array_keys($date_tokens);
+                    $manual_logs_by_date_rf = [];
+                    $remarks_by_date_rf = [];
+                    $remarks_by_date_name = [];
+                    if (!empty($token_list)) {
+                        $ph = implode(',', array_fill(0, count($token_list), '?'));
+                        $pl_q = $conn->prepare("SELECT * FROM personnel_logs WHERE logDate IN ($ph)");
+                        $pl_q->execute($token_list);
+                        while ($pl = $pl_q->fetch(PDO::FETCH_ASSOC)) {
+                            $plTs = strtotime(trim((string)$pl['logDate']));
+                            if (!$plTs) continue;
+                            $plYmd = date('Y-m-d', $plTs);
+                            $rf = $pl['RFTag_id'];
+                            if (!empty($rf)) {
+                                if (!empty($pl['logFlow'])) {
+                                    $manual_logs_by_date_rf[$plYmd][$rf][] = $pl;
+                                }
+                                if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'Biometric Overnight Out', 'REST DAY']))) {
+                                    $remarks_by_date_rf[$plYmd][$rf] = $pl;
+                                }
+                            }
+                            $name_key = strtoupper(trim($pl['lname']) . '|' . trim($pl['fname']));
+                            if (!empty($pl['travel_leave_code']) || (!empty($pl['remarks']) && !in_array($pl['remarks'], ['Updated', 'Inserted', '24hrs', 'Biometric Overnight Out', 'REST DAY']))) {
+                                $remarks_by_date_name[$plYmd][$name_key] = $pl;
+                            }
                         }
                     }
 
                     // Pre-fetch Travel Orders and Leaves for this office
-                    $travel_by_pid = [];
-                    $leave_by_pid = [];
+                    $all_office_travels = [];
+                    $all_office_leaves = [];
                     $office_pids = array_map(function($p) { return (int)$p['personnel_id']; }, $personnels);
                     if (!empty($office_pids)) {
                         $pids_in = implode(',', $office_pids);
-                        
                         $to_stmt = $conn->query("SELECT * FROM personnel_official_travel_logs WHERE personnel_id IN ($pids_in)");
                         while ($t = $to_stmt->fetch(PDO::FETCH_ASSOC)) {
-                            if (isDateWithinRange($db_filterDate, $t['travel_date'])) {
-                                $travel_by_pid[$t['personnel_id']] = $t;
-                            }
+                            $all_office_travels[(int)$t['personnel_id']][] = $t;
                         }
-                        
                         $la_stmt = $conn->query("SELECT * FROM leave_applicants WHERE applicant_id IN ($pids_in)");
                         while ($l = $la_stmt->fetch(PDO::FETCH_ASSOC)) {
-                            if (isDateWithinRange($db_filterDate, $l['leave_date'])) {
-                                $leave_by_pid[$l['applicant_id']] = $l;
+                            $all_office_leaves[(int)$l['applicant_id']][] = $l;
+                        }
+                    }
+
+                    $total_personnel = count($personnels);
+                    $row_ctr = 0;
+                    $reportNow = time();
+                    $todayYmd = date('Y-m-d', $reportNow);
+                    $range_first_ymd = reset($dates_in_range);
+                    $range_last_ymd = end($dates_in_range);
+                    $shifting_norm_by_pid = [];
+                    if ($range_first_ymd && $range_last_ymd) {
+                        foreach ($personnels as $p_chk) {
+                            $p_chk_id = (int)$p_chk['personnel_id'];
+                            $p_chk_do = (int)($p_chk['do_id'] ?? 0);
+                            $p_chk_sh = (int)($p_chk['shift_id'] ?? 0);
+                            if (dtrIsShiftingPersonnel($conn, $p_chk_do, $p_chk_sh)) {
+                                $shifting_norm_by_pid[$p_chk_id] = dtrNormalizeShiftingRange(
+                                    $conn,
+                                    $p_chk_id,
+                                    (string)($p_chk['RFTag_id'] ?? ''),
+                                    (string)($p_chk['biometric_id'] ?? ''),
+                                    $range_first_ymd,
+                                    $range_last_ymd,
+                                    $p_chk_do,
+                                    $p_chk_sh
+                                );
                             }
                         }
                     }
-                    
-                    $total_personnel = count($personnels);
-                    $row_ctr = 0;
+                    foreach ($dates_in_range as $db_filterDate) {
+                        $dayNameUpper = strtoupper(date('l', strtotime($db_filterDate)));
+                        $holiday = dtrHolidayForDate($conn, $db_filterDate);
+                        $isHolidayDay = dtrIsNonWorkingHoliday($holiday);
+                        $isWorkOverrideDay = isset($workday_overrides_ymd[$db_filterDate]);
+                        $dateBadgeHtml = $is_range_mode ? '<span class="badge badge-secondary mr-1" style="font-size:10px;">' . date('m/d/Y (D)', strtotime($db_filterDate)) . '</span> ' : '';
+
+                        $logs_by_pid = $logs_by_date_pid[$db_filterDate] ?? [];
+                        $manual_logs_by_rf = $manual_logs_by_date_rf[$db_filterDate] ?? [];
+                        $remarks_by_rf = $remarks_by_date_rf[$db_filterDate] ?? [];
+                        $remarks_by_name = $remarks_by_date_name[$db_filterDate] ?? [];
+
+                        $travel_by_pid = [];
+                        foreach ($all_office_travels as $tPid => $tList) {
+                            foreach ($tList as $t) {
+                                if (isDateWithinRange($db_filterDate, $t['travel_date'])) {
+                                    $travel_by_pid[$tPid] = $t;
+                                    break;
+                                }
+                            }
+                        }
+                        $leave_by_pid = [];
+                        foreach ($all_office_leaves as $lPid => $lList) {
+                            foreach ($lList as $l) {
+                                if (isDateWithinRange($db_filterDate, $l['leave_date'])) {
+                                    $leave_by_pid[$lPid] = $l;
+                                    break;
+                                }
+                            }
+                        }
+
                     foreach($personnels as $nc_row) {
+                        $pid = (int)$nc_row['personnel_id'];
+                        $rfid = $nc_row['RFTag_id'];
+                        $shiftId = (int)($nc_row['shift_id'] ?? 0);
+                        $isFriToSun = in_array($dayNameUpper, ['FRIDAY', 'SATURDAY', 'SUNDAY'], true);
+                        $isRestDay = !$isWorkOverrideDay && ($isFriToSun || isset($rest_days_by_shift[$shiftId][$dayNameUpper]));
+
+                        $is_shifting_emp = isset($shifting_norm_by_pid[$pid]);
+                        $punch_review = '';
+                        if ($is_shifting_emp) {
+                            $shift_day = $shifting_norm_by_pid[$pid]['days'][$db_filterDate] ?? [];
+                            $hasTimeInRecord = !empty($shift_day['has_any']);
+                            $punch_review = dtrDailyShiftingReviewLabel($shift_day, $db_filterDate, $reportNow);
+                        } else {
+                            $hasTimeInRecord = (!empty($rfid) && !empty($manual_logs_by_rf[$rfid]));
+                            if (!$hasTimeInRecord && !empty($logs_by_pid[$pid])) {
+                                foreach ($logs_by_pid[$pid] as $chkLog) {
+                                    if ((!empty($chkLog['time_in']) && $chkLog['time_in'] !== '00:00:00') || (!empty($chkLog['time_out']) && $chkLog['time_out'] !== '00:00:00')) {
+                                        $hasTimeInRecord = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Friday - Sunday: hidden and not marked absent unless there is an actual time-in/punch record (e.g. OT duty)
+                        if (!$isHolidayDay && $isFriToSun && !$isWorkOverrideDay && !$hasTimeInRecord) {
+                            continue;
+                        }
+                        if ($is_range_mode && !$isHolidayDay && ($isRestDay || $db_filterDate > $todayYmd)) {
+                            // Hide inactive rest days and future dates in range mode.
+                            $hasRangeActivity = $hasTimeInRecord || isset($travel_by_pid[$pid]) || isset($leave_by_pid[$pid]);
+                            if (!$hasRangeActivity) {
+                                continue;
+                            }
+                        }
                         $row_ctr++;
+                        $total_all_rows++;
+                        if ($punch_review !== '') {
+                            $total_punch_review++;
+                        }
                         $suffix = ($nc_row['suffix']=='-' || empty($nc_row['suffix'])) ? '' : ' '.$nc_row['suffix'];
                         $mname = empty($nc_row['mname']) ? '' : substr($nc_row['mname'], 0, 1).'.';
                         $fullname = $nc_row['lname'].", ".$nc_row['fname']." ".$mname.$suffix;
                         
-                        $pid = $nc_row['personnel_id'];
                         $rfid = $nc_row['RFTag_id'];
                         $bioid = $nc_row['biometric_id'];
                         $name_key = strtoupper(trim($nc_row['lname']) . '|' . trim($nc_row['fname']));
@@ -309,26 +412,36 @@
                         $pm_in = '---';
                         $pm_out = '---';
                         
-                        if (isset($logs_by_pid[$pid])) {
-                            foreach($logs_by_pid[$pid] as $log) {
-                                if ($log['time_in'] && $log['time_in'] != '00:00:00') {
-                                    if ($log['time_in'] < '12:00:00' && $am_in == '---') $am_in = date("h:i:s a", strtotime($log['time_in']));
-                                    elseif ($log['time_in'] >= '12:00:00' && $pm_in == '---') $pm_in = date("h:i:s a", strtotime($log['time_in']));
-                                }
-                                if ($log['time_out'] && $log['time_out'] != '00:00:00') {
-                                    if ($log['time_out'] < '13:00:00' && $am_out == '---') $am_out = date("h:i:s a", strtotime($log['time_out']));
-                                    elseif ($log['time_out'] >= '13:00:00' && $pm_out == '---') $pm_out = date("h:i:s a", strtotime($log['time_out']));
+                        if ($is_shifting_emp) {
+                            $shPlogs = $shifting_norm_by_pid[$pid]['personnel_logs'][$db_filterDate] ?? [];
+                            if (!empty($shPlogs['AM IN']['logTime'])) $am_in = $shPlogs['AM IN']['logTime'];
+                            if (!empty($shPlogs['AM OUT']['logTime'])) $am_out = $shPlogs['AM OUT']['logTime'];
+                            if (!empty($shPlogs['PM IN']['logTime'])) $pm_in = $shPlogs['PM IN']['logTime'];
+                            if (!empty($shPlogs['PM OUT']['logTime'])) $pm_out = $shPlogs['PM OUT']['logTime'];
+                        } else {
+                            if (isset($logs_by_pid[$pid])) {
+                                foreach($logs_by_pid[$pid] as $log) {
+                                    if ($log['time_in'] && $log['time_in'] != '00:00:00') {
+                                        if ($log['time_in'] < '12:00:00' && $am_in == '---') $am_in = date("h:i:s a", strtotime($log['time_in']));
+                                        elseif ($log['time_in'] >= '12:00:00' && $pm_in == '---') $pm_in = date("h:i:s a", strtotime($log['time_in']));
+                                    }
+                                    if ($log['time_out'] && $log['time_out'] != '00:00:00') {
+                                        $isOvernightOut = (!empty($log['time_in']) && $log['time_in'] != '00:00:00' && $log['time_in'] >= '12:00:00' && $log['time_out'] < $log['time_in']);
+                                        if (!$isOvernightOut && $log['time_out'] < '13:00:00' && $am_out == '---') $am_out = date("h:i:s a", strtotime($log['time_out']));
+                                        elseif (($isOvernightOut || $log['time_out'] >= '13:00:00') && $pm_out == '---') $pm_out = date("h:i:s a", strtotime($log['time_out']));
+                                    }
                                 }
                             }
-                        }
-                        
-                        if (!empty($rfid) && isset($manual_logs_by_rf[$rfid])) {
-                            foreach($manual_logs_by_rf[$rfid] as $ml) {
-                                $mlTimeStr = date("h:i:s a", strtotime($ml['logTime']));
-                                if ($ml['logFlow'] == 'AM IN') { $am_in = $mlTimeStr; }
-                                if ($ml['logFlow'] == 'AM OUT') { $am_out = $mlTimeStr; }
-                                if ($ml['logFlow'] == 'PM IN') { $pm_in = $mlTimeStr; }
-                                if ($ml['logFlow'] == 'PM OUT') { $pm_out = $mlTimeStr; }
+
+                            if (!empty($rfid) && isset($manual_logs_by_rf[$rfid])) {
+                                foreach($manual_logs_by_rf[$rfid] as $ml) {
+                                    if (!dtrIsValidPunchTime($ml['logTime'] ?? '')) continue;
+                                    $mlTimeStr = date("h:i:s a", strtotime($ml['logTime']));
+                                    if ($ml['logFlow'] == 'AM IN') { $am_in = $mlTimeStr; }
+                                    if ($ml['logFlow'] == 'AM OUT') { $am_out = $mlTimeStr; }
+                                    if ($ml['logFlow'] == 'PM IN') { $pm_in = $mlTimeStr; }
+                                    if ($ml['logFlow'] == 'PM OUT') { $pm_out = $mlTimeStr; }
+                                }
                             }
                         }
 
@@ -352,6 +465,7 @@
                         $remark_label = '';
                         $details = '';
                         $is_on_travel = false;
+                        $is_pass_slip = false;
                         $is_on_leave = false;
                         $is_whole_absent = false;
 
@@ -393,6 +507,7 @@
                                 'fullname' => $fullname,
                                 'img' => empty($nc_row['img']) ? 'img/avatar-1.jpg' : 'personnelImg/'.$nc_row['img'],
                                 'pid' => $pid,
+                                'date_label' => date('m/d/Y (D)', strtotime($db_filterDate)),
                                 'status' => $status,
                                 'type' => $remark_label . (!empty($ps_time_info) ? ' ('.$ps_time_info.')' : ''),
                                 'details' => $details,
@@ -411,6 +526,7 @@
                                 'fullname' => $fullname,
                                 'img' => empty($nc_row['img']) ? 'img/avatar-1.jpg' : 'personnelImg/'.$nc_row['img'],
                                 'pid' => $pid,
+                                'date_label' => date('m/d/Y (D)', strtotime($db_filterDate)),
                                 'status' => 'ON LEAVE',
                                 'type' => $remark_label,
                                 'details' => $details,
@@ -457,6 +573,7 @@
                                 'fullname' => $fullname,
                                 'img' => empty($nc_row['img']) ? 'img/avatar-1.jpg' : 'personnelImg/'.$nc_row['img'],
                                 'pid' => $pid,
+                                'date_label' => date('m/d/Y (D)', strtotime($db_filterDate)),
                                 'status' => $status,
                                 'type' => $remark_label,
                                 'details' => $details,
@@ -470,6 +587,9 @@
                             if ($has_pm) $total_pm_present++;
                             $status = 'PRESENT';
                         } 
+                        elseif ($isHolidayDay) {
+                            $status = 'HOLIDAY';
+                        }
                         // 5. True Absent (no punches, no travel, no leave)
                         else {
                             $is_whole_absent = true;
@@ -479,7 +599,8 @@
                                 'row_ctr' => $total_absent,
                                 'fullname' => $fullname,
                                 'img' => empty($nc_row['img']) ? 'img/avatar-1.jpg' : 'personnelImg/'.$nc_row['img'],
-                                'pid' => $pid
+                                'pid' => $pid,
+                                'date_label' => date('m/d/Y (D)', strtotime($db_filterDate))
                             ];
                         }
                         
@@ -498,6 +619,13 @@
                             $badge_tag = '<br><span class="badge badge-light border border-info text-info mt-1" style="font-size: 10px;">'.htmlspecialchars($remark_label).'</span>';
                         }
 
+                        if ($holiday) {
+                            $badge_tag .= '<br>' . dtrHolidayMarker(dtrHolidayLabel($holiday));
+                        }
+                        if ($punch_review !== '') {
+                            $badge_tag .= '<br><span class="badge badge-warning text-dark mt-1">' . htmlspecialchars($punch_review) . '</span>';
+                        }
+
                         $common_td = '
                           <th scope="row">'.$row_ctr.'</th>
                           <td>
@@ -506,7 +634,7 @@
                             </center>
                           </td>
                           <td>
-                            <strong>'.$fullname.'</strong>
+                            '.$dateBadgeHtml.'<strong>'.$fullname.'</strong>
                             '.$badge_tag.'
                           </td>
                         ';
@@ -529,7 +657,7 @@
                         } elseif ($is_on_leave) {
                             $am_in_display = '<span class="badge badge-warning text-dark" style="font-size: 11px; padding: 4px 6px; background-color: #ffc107;"><i class="fa fa-calendar-minus-o mr-1"></i>'.htmlspecialchars($remark_label).'</span>';
                             $am_out_display = '<span class="text-muted">---</span>';
-                        } elseif (!$has_am && $has_pm) {
+                        } elseif (!$isHolidayDay && !$has_am && $has_pm) {
                             $am_in_display = '<span class="badge badge-warning text-dark" style="font-size: 11px; padding: 4px 6px;">NO AM LOG</span>';
                             $am_out_display = '<span class="text-muted">---</span>';
                         } else {
@@ -555,7 +683,7 @@
                         } elseif ($is_on_leave) {
                             $pm_in_display = '<span class="badge badge-warning text-dark" style="font-size: 11px; padding: 4px 6px; background-color: #ffc107;"><i class="fa fa-calendar-minus-o mr-1"></i>'.htmlspecialchars($remark_label).'</span>';
                             $pm_out_display = '<span class="text-muted">---</span>';
-                        } elseif ($has_am && !$has_pm) {
+                        } elseif (!$isHolidayDay && $has_am && !$has_pm) {
                             $pm_in_display = '<span class="badge badge-warning text-dark" style="font-size: 11px; padding: 4px 6px;">NO PM LOG</span>';
                             $pm_out_display = '<span class="text-muted">---</span>';
                         } else {
@@ -587,7 +715,12 @@
                             $all_am_in = '<strong style="color: #d39e00; font-size: 11px;"><i class="fa fa-calendar-minus-o mr-1"></i>'.htmlspecialchars($remark_label).'</strong>';
                             $all_pm_in = '<strong style="color: #d39e00; font-size: 11px;"><i class="fa fa-calendar-minus-o mr-1"></i>'.htmlspecialchars($remark_label).'</strong>';
                         } else {
-                            $all_status = '<span class="badge badge-success" style="font-size: 12px; padding: 5px 8px;">PRESENT</span>';
+                            $all_status = $status === 'HOLIDAY'
+                                ? dtrHolidayMarker('HOLIDAY')
+                                : '<span class="badge badge-success" style="font-size: 12px; padding: 5px 8px;">PRESENT</span>';
+                            if ($punch_review !== '') {
+                                $all_status = '<span class="badge badge-warning text-dark">FOR REVIEW</span>';
+                            }
                             $all_row_bg = '';
                             $all_am_in = ($am_in !== '---') ? $am_in : '<span class="text-muted">---</span>';
                             $all_pm_in = ($pm_in !== '---') ? $pm_in : '<span class="text-muted">---</span>';
@@ -601,6 +734,7 @@
                         $pm_html .= '<tr '.$row_bg.'>'.$common_td.'<td class="text-center">'.$pm_in_display.'</td><td class="text-center">'.$pm_out_display.'</td></tr>';
                         $all_rows_html .= '<tr '.$all_row_bg.'>'.$common_td.'<td class="text-center">'.$all_am_in.'</td><td class="text-center">'.$all_am_out.'</td><td class="text-center">'.$all_pm_in.'</td><td class="text-center">'.$all_pm_out.'</td><td class="text-center">'.$all_status.'</td></tr>';
                     }
+                    } // end foreach $dates_in_range
 
                     // Travel & Leave tab content
                     if (count($travel_leave_list) > 0) {
@@ -620,8 +754,8 @@
                                   </center>
                                 </td>
                                 <td>
-                                  <strong>'.$tl['fullname'].'</strong><br>
-                                  <small class="text-muted">Personnel ID: '.htmlspecialchars($tl['pid']).'</small>
+                                  '.($is_range_mode ? '<span class="badge badge-secondary mr-1" style="font-size:10px;">'.htmlspecialchars((string)($tl['date_label'] ?? ''), ENT_QUOTES, 'UTF-8').'</span> ' : '').'<strong>'.htmlspecialchars((string)($tl['fullname'] ?? ''), ENT_QUOTES, 'UTF-8').'</strong><br>
+                                  <small class="text-muted">Personnel ID: '.htmlspecialchars((string)($tl['pid'] ?? ''), ENT_QUOTES, 'UTF-8').'</small>
                                 </td>
                                 <td>
                                   <strong style="color: #0056b3;"><i class="fa '.$type_icon.' mr-1"></i>'.htmlspecialchars($tl['type']).'</strong>
@@ -637,7 +771,7 @@
                           <tr>
                             <td colspan="6" class="text-center text-muted py-4" style="font-size: 15px;">
                               <i class="fa fa-info-circle fa-2x mb-2 text-info"></i><br>
-                              No personnel were recorded on travel or leave in this office on '.htmlspecialchars($filterDate).'.
+                              No personnel were recorded on travel or leave in this office on '.htmlspecialchars($filterDateDisplay).'.
                             </td>
                           </tr>
                         ';
@@ -655,11 +789,11 @@
                                   </center>
                                 </td>
                                 <td>
-                                  <strong>'.$ab['fullname'].'</strong><br>
+                                  <span class="badge badge-danger mr-1" style="font-size:10px;">'.htmlspecialchars($ab['date_label']).'</span> <strong>'.$ab['fullname'].'</strong><br>
                                   <small class="text-muted">Personnel ID: '.htmlspecialchars($ab['pid']).'</small>
                                 </td>
                                 <td class="text-center"><span class="badge badge-danger" style="font-size: 12px; padding: 6px 12px;">WHOLE DAY ABSENT</span></td>
-                                <td><span class="text-danger font-weight-bold"><i class="fa fa-exclamation-circle mr-1"></i> No biometric punches, official travel, or leave found on '.htmlspecialchars($filterDate).'</span></td>
+                                <td><span class="text-danger font-weight-bold"><i class="fa fa-exclamation-circle mr-1"></i> No biometric punches, official travel, or leave found on '.htmlspecialchars($ab['date_label']).'</span></td>
                               </tr>
                             ';
                         }
@@ -668,7 +802,7 @@
                           <tr>
                             <td colspan="5" class="text-center text-success py-4" style="font-size: 16px;">
                               <i class="fa fa-check-circle fa-2x mb-2 text-success"></i><br>
-                              <strong>Complete Attendance! No personnel were absent in this office on '.htmlspecialchars($filterDate).'.</strong>
+                              <strong>Complete Attendance! No personnel were absent in this office on '.htmlspecialchars($filterDateDisplay).'.</strong>
                             </td>
                           </tr>
                         ';
@@ -699,6 +833,10 @@
                         <small class="text-muted">AM: <strong><?php echo $total_am_present; ?></strong> | PM: <strong><?php echo $total_pm_present; ?></strong></small>
                       </div>
                       <div class="col-md border-right mb-2 mb-md-0">
+                        <span class="text-muted" style="font-size: 12px; text-transform: uppercase; font-weight: bold;">Punch Records for Review</span>
+                        <h3 style="margin: 6px 0 2px; color: #856404; font-weight: 800;"><?php echo $total_punch_review; ?></h3>
+                      </div>
+                      <div class="col-md border-right mb-2 mb-md-0">
                         <span class="text-primary" style="font-size: 12px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">On Travel / Leave</span>
                         <h3 style="margin: 6px 0 2px; color: #007bff; font-weight: 800;"><?php echo ($total_travel + $total_leave); ?></h3>
                         <small class="text-muted">Travel: <strong><?php echo $total_travel; ?></strong> | Leave: <strong><?php echo $total_leave; ?></strong></small>
@@ -715,10 +853,11 @@
                         <h3 style="margin: 6px 0 2px; color: #17a2b8; font-weight: 800;">
                           <?php 
                           $accounted = $total_present + $total_travel + $total_leave;
-                          echo ($total_personnel > 0) ? round(($accounted / $total_personnel) * 100).'%' : '0%'; 
+                          $denom = $is_range_mode ? ($accounted + $total_absent) : $total_personnel;
+                          echo ($denom > 0) ? round(($accounted / $denom) * 100).'%' : '0%';
                           ?>
                         </h3>
-                        <small class="text-muted"><?php echo $accounted; ?> of <?php echo $total_personnel; ?> Accounted</small>
+                        <small class="text-muted"><?php echo $accounted; ?> of <?php echo $denom; ?> Accounted</small>
                       </div>
                     </div>
                   </div>
@@ -728,17 +867,17 @@
                 <ul class="nav nav-tabs" id="logTabs" role="tablist" style="margin-top: 15px;">
                   <li class="nav-item">
                     <a class="nav-link active" id="all-tab" data-toggle="tab" href="#all" role="tab" aria-controls="all" aria-selected="true" style="font-weight: bold;">
-                      ALL LOGS <?php if ($has_office_selected) { ?><span class="badge badge-secondary"><?php echo $total_personnel; ?></span><?php } ?>
+                      ALL LOGS <?php if ($has_office_selected) { ?><span class="badge badge-secondary"><?php echo $total_all_rows; ?></span><?php } ?>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a class="nav-link" id="am-tab" data-toggle="tab" href="#am" role="tab" aria-controls="am" aria-selected="false" style="font-weight: bold;">
-                      AM LOGS <?php if ($has_office_selected) { ?><span class="badge badge-success"><?php echo $total_am_present; ?></span><?php } ?>
+                      AM logs <?php if ($has_office_selected) { ?><span class="badge badge-success"><?php echo $total_am_present; ?></span><?php } ?>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a class="nav-link" id="pm-tab" data-toggle="tab" href="#pm" role="tab" aria-controls="pm" aria-selected="false" style="font-weight: bold;">
-                      PM LOGS <?php if ($has_office_selected) { ?><span class="badge badge-success"><?php echo $total_pm_present; ?></span><?php } ?>
+                      PM logs <?php if ($has_office_selected) { ?><span class="badge badge-success"><?php echo $total_pm_present; ?></span><?php } ?>
                     </a>
                   </li>
                   <li class="nav-item">
@@ -777,7 +916,7 @@
                     </div>
                   </div>
 
-                  <!-- AM LOGS TAB -->
+                  <!-- AM logs TAB -->
                   <div class="tab-pane fade" id="am" role="tabpanel" aria-labelledby="am-tab">
                     <div class="table-responsive" style="margin-top: 15px;">
                       <table class="display table table-striped table-bordered" style="width:100%">
@@ -797,7 +936,7 @@
                     </div>
                   </div>
 
-                  <!-- PM LOGS TAB -->
+                  <!-- PM logs TAB -->
                   <div class="tab-pane fade" id="pm" role="tabpanel" aria-labelledby="pm-tab">
                     <div class="table-responsive" style="margin-top: 15px;">
                       <table class="display table table-striped table-bordered" style="width:100%">

@@ -38,17 +38,10 @@ try {
 ?>
 <body>
     <!-- Side Navbar -->
-    <nav class="side-navbar">
-      <div class="side-navbar-wrapper">
-        <!-- Sidebar Header    -->
-        <?php include('menu_sidebar.php'); ?>
-      </div>
-    </nav>
-    <div class="page">
+    <?php include('menu_sidebar.php'); ?>
+    <div class="page hr-module hr-settings">
       <!-- navbar-->
-      <header class="header">
-        <?php include('navbar_header.php'); ?>
-      </header>
+      <?php include('navbar_header.php'); ?>
       
       <!-- Breadcrumb-->
       <div class="breadcrumb-holder">

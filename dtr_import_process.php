@@ -1,12 +1,9 @@
 <?php
-include('session.php');
-include('dbcon.php');
-require_once('dtr_sync_lib.php');
-
-if (!isset($_SESSION['id']) && !isset($_SESSION['username'])) {
-    http_response_code(403);
-    die("Access denied. Please log in first.");
-}
+require_once __DIR__ . '/dbcon.php';
+require_once __DIR__ . '/admin_access.php';
+requireHrisAdministrator($conn);
+requireHrisAdminForm();
+require_once __DIR__ . '/dtr_sync_lib.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_FILES['dtr_file'])) {
     $_SESSION['dtr_sync_flash'] = [
@@ -39,10 +36,10 @@ try {
     @copy($file['tmp_name'], $destBackup);
 
     $_SESSION['dtr_sync_flash'] = [
-        'type' => 'success',
-        'title' => 'DTR Import Completed Successfully (Zero Duplicates)!',
+        'type' => empty($result['unmatched']) ? 'success' : 'warning',
+        'title' => 'DTR import completed',
         'details' => [
-            'file_name' => htmlspecialchars($file['name']),
+            'file_name' => $file['name'],
             'exported_at' => $result['exported_at'],
             'source_host' => $result['source_host'],
             'bio_inserted' => $result['bio_inserted'],

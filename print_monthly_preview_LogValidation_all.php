@@ -4,7 +4,9 @@
 <?php
 
  
-include('session.php');  
+include('session.php');
+@set_time_limit(300);
+require_once __DIR__ . '/dtr_holidays.php';
 //error_reporting(0);
 
  
@@ -126,12 +128,19 @@ include('header_print.php');
 <center>
 <h3>MONTHLY LOG VALIDATION REPORT</h3>
 <h4><?php echo $mmWords.' '.$selectedYYYY; ?></h4>
+<?php
+$holidayLabels = dtrHolidayLabelsForMonth($conn, (int)$selectedYYYY, (int)$selectedMM);
+if ($holidayLabels) { ?>
+    <p><?php echo implode(' ', array_map('dtrHolidayMarker', $holidayLabels)); ?></p>
+<?php } ?>
 </center>
 <hr />
 <?php
 
 $printAll_Data_query = $conn->query("select * FROM personnels ORDER BY lname, fname ASC");
-while($printALL_row=$printAll_Data_query->fetch()){
+$__dtrRenderedCount = 0;
+    while($printALL_row=$printAll_Data_query->fetch()){
+        $__dtrRenderedCount++;
  
 
 ?>
@@ -144,11 +153,10 @@ while($printALL_row=$printAll_Data_query->fetch()){
         
         
         if($d<10){
-            $logDateCtr=$selectedMM.'/0'.$d.'/'.$selectedYYYY;
-            $logDateCtr2=$selectedYYYY.'-'.$selectedMM.'-0'.$d;
+
+        $logDateCtr=$selectedMM.'/0'.$d.'/'.$selectedYYYY;
         }else{
-            $logDateCtr=$selectedMM.'/'.$d.'/'.$selectedYYYY;
-            $logDateCtr2=$selectedYYYY.'-'.$selectedMM.'-'.$d;
+        $logDateCtr=$selectedMM.'/'.$d.'/'.$selectedYYYY;
         }
         
  
@@ -157,7 +165,8 @@ while($printALL_row=$printAll_Data_query->fetch()){
     <div class="row">
     
     <?php
-    $LV_query = $conn->query("select * FROM personnel_logs WHERE personnel_id='$printALL_row[personnel_id]' AND (logDate='$logDateCtr' OR logDate='$logDateCtr2') AND (captured_img != '' OR logDate LIKE '%-%')");
+    $LV_query = $conn->prepare("SELECT * FROM personnel_logs WHERE RFTag_id = ? AND logDate IN (?, ?)");
+    $LV_query->execute([$printALL_row['RFTag_id'], $logDateCtr, date('Y-m-d', strtotime($logDateCtr))]);
     while($LV_row=$LV_query->fetch()){
     
     if($LV_row['mname']=='')
@@ -205,6 +214,15 @@ while($printALL_row=$printAll_Data_query->fetch()){
 
 <?php include('footer_print.php'); ?>
 
+<?php if (isset($__dtrRenderedCount) && $__dtrRenderedCount === 0): ?>
+<div style="max-width:640px;margin:60px auto;padding:28px 32px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-family:Arial,sans-serif;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06);">
+    <h3 style="margin:0 0 10px;color:#1f2937;">No Active Personnel Found</h3>
+    <p style="margin:0 0 16px;color:#4b5563;line-height:1.5;">
+        No active personnel matched the selected office and period. Personnel with a recorded <strong>Separation Date</strong> or <strong>Separated/Inactive</strong> employment status are automatically excluded from DTR printouts.
+    </p>
+    <button type="button" onclick="window.close();" style="padding:8px 18px;border:none;border-radius:4px;background:#0d6efd;color:#fff;cursor:pointer;font-size:14px;">Close Preview</button>
+</div>
+<?php endif; ?>
 </body>
 </html>
        

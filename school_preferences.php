@@ -16,7 +16,7 @@
   
   <?php include('menu_sidebar.php'); ?>
   
-    <div class="page">
+    <div class="page hr-module hr-settings">
 
     <?php include('navbar_header.php'); ?>
     
@@ -40,7 +40,7 @@
       <div class="col-lg-12">
               <div class="card">
                 <div class="card-header d-flex align-items-center">
-                  <h4>MUNICIPAL INFORMATION</h4>
+                  <h4>Municipal information</h4>
                 </div>
                 <div class="card-body">
                 

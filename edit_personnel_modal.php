@@ -7,7 +7,7 @@
                             $personnel_id = $personnel_id ?? ($_GET['personnel_id'] ?? 0);
 
                             
-                            $dept = $_GET['dept'] ?? '';
+                            $dept = $dept ?? 'All';
                             $searched = $_GET['searched'] ?? '';
                             if($dept === 'All'){
                             
@@ -296,9 +296,8 @@
                                     <?php endif; ?>
                                     <option value="0">-</option>
                                     <?php
-                                    $dept = $_GET['dept'] ?? '';
                                     $shift_list_stmt = $conn->prepare("SELECT * FROM shifts WHERE do_id = :dept OR do_id = 0 ORDER BY shift_name ASC");
-                                    $shift_list_stmt->execute([':dept' => $dept]);
+                                    $shift_list_stmt->execute([':dept' => $editPer_row['do_id']]);
                                     $emp_stat_query = $shift_list_stmt;
                                     while($es_row=$emp_stat_query->fetch()){
                                     ?>

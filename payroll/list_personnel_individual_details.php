@@ -26,7 +26,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-payroll">
 
     <?php include('navbar_header.php'); ?>
     
@@ -96,8 +96,8 @@
                 <a class="btn btn-primary" style="color: white; font-weight: bold;" href="list_personnel_individual_details.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PERSONNEL PROFILE</a>
                 <a class="btn btn-outline-primary" href="list_personnel_income.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> INCOME</a>
                 <a class="btn btn-outline-primary" href="list_personnel_deductions.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> DEDUCTIONS</a> 
-                <a class="btn btn-outline-primary" href="list_personnel_individual_details_SR.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PAY HISTORY</a>
-                <a class="btn btn-info" style="color: white;" title="Print personnel data sheet..." href="printPersonnelDataSheet_detailed.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>  
+                <a class="btn btn-outline-primary" href="../list_personnel_individual_details_SR.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PAY HISTORY</a>
+                <a class="btn btn-info" style="color: white;" title="Print personnel data sheet..." href="../printPersonnelDataSheet_detailed.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
                 </div>      
                 
                     <div class="col-lg-12 mt-4 mb-4">

@@ -119,7 +119,7 @@ if (!isset($conn) || !($conn instanceof PDO)) {
 
     <?php include('menu_sidebar.php'); ?>
 
-    <div class="page">
+    <div class="page hr-module hr-attendance">
 
     <?php include('navbar_header.php'); ?>
 
@@ -147,7 +147,7 @@ if (!isset($conn) || !($conn instanceof PDO)) {
               <div id="new-updates" class="card updates recent-updated">
                 <div id="updates-header" class="card-header">
                   <div class="d-flex justify-content-between align-items-center flex-wrap">
-                    <h4 class="mb-2 mb-md-0">MONTHLY LOG DATA TABLE</h4>
+                    <h4 class="mb-2 mb-md-0">Monthly time record</h4>
                     <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxContacts" aria-expanded="true" aria-controls="updates-boxContacts"><i class="fa fa-angle-down"></i></a>
                   </div>
 
@@ -215,7 +215,7 @@ if (!isset($conn) || !($conn instanceof PDO)) {
                       <button type="submit" name="filterDate" class="btn btn-primary btn-sm mr-2 mb-2"><i class="fa fa-calendar-check-o"></i> Load Month</button>
                       <button type="button" id="applyLogFilters" class="btn btn-info btn-sm mr-2 mb-2"><i class="fa fa-filter"></i> Apply Filters</button>
                       <button type="button" id="resetLogFilters" class="btn btn-light btn-sm mb-2">Reset</button>
-                      <small class="ml-md-3 text-muted mb-2">Advanced filters affect visible rows only; monthly totals remain based on the selected month.</small>
+                      <small class="ml-md-3 text-muted mb-2">Filters change the visible rows. Totals cover the full month.</small>
                     </div>
                   </form>
                 </div>
@@ -344,6 +344,7 @@ if (!isset($conn) || !($conn instanceof PDO)) {
                 ?>
                     
    
+                    <div class="table-responsive" role="region" tabindex="0" aria-label="Monthly attendance">
                     <table id="monthlyLogTable" class="dtr-table">
                     
                       <tr style="font-weight: light; font-size: 14px">
@@ -1088,6 +1089,7 @@ if (!isset($conn) || !($conn instanceof PDO)) {
                     </td>
                     </tr>
                     </table>
+                    </div>
 
                     <?php } ?>
               

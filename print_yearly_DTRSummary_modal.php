@@ -2,7 +2,7 @@
                   <div id="print_DTRSummary<?php echo $staff_row['RFTag_id']; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" class="modal fade text-left">
                     <div role="document" class="modal-dialog">
                       <div class="modal-content">
-                      <form action="checkPrintDetails.php?dept=<?php echo $_GET['dept']; ?>" method="POST">
+                      <form action="checkPrintDetails.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" method="POST">
                       <input name="RFTag_id" value="<?php echo $staff_row['RFTag_id']; ?>" type="hidden" />
                         <div class="modal-header">
                           <h5 id="exampleModalLabel" class="modal-title">DTR Summary - <?php echo $staff_row['fname']." ".$staff_row['mname']." ".$staff_row['lname']; ?></h5>

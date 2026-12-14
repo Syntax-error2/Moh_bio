@@ -195,7 +195,7 @@ echo "<hr />";
                 <button name="ageFilter" class="btn btn-primary"><i class="fa fa-filter"></i> Filter</button>
                 
                 
-                <a style="color: white;" target="_blank" class="btn btn-info" href="printPersonnelNumYearsData.php?ageFrom=<?php echo $ageFrom; ?>&ageTo=<?php echo $ageTo; ?>"><i class="fa fa-print"></i> Print</a>
+                <a style="color: white;" target="_blank" class="btn btn-info" href="../printPersonnelNumYearsData.php?ageFrom=<?php echo $ageFrom; ?>&ageTo=<?php echo $ageTo; ?>"><i class="fa fa-print"></i> Print</a>
                 </td>
                 
                 </tr>
@@ -264,11 +264,11 @@ echo "<hr />";
                       <td>
                       <?php
                       if($printDA_row['appointment_date']=='' OR $printDA_row['appointment_date']=='  /  /    '){ ?>
-                        <a href="edit_completePersonnelData.php?dept=<?php echo $printDA_row['do_id']; ?>&personnel_id=<?php echo $printDA_row['personnel_id']; ?>" class="btn btn-warning btn-sm" style="color: white;">Set Up Date Hired</a>
+                        <a href="../edit_completePersonnelData.php?dept=<?php echo $printDA_row['do_id']; ?>&personnel_id=<?php echo $printDA_row['personnel_id']; ?>" class="btn btn-warning btn-sm" style="color: white;">Set Up Date Hired</a>
                       <?php }else{
                         
                         if(substr($printDA_row['appointment_date'], 6) < 1000){ ?>
-                        <a href="edit_completePersonnelData.php?dept=<?php echo $printDA_row['do_id']; ?>&personnel_id=<?php echo $printDA_row['personnel_id']; ?>" class="btn btn-warning btn-sm" style="color: white;">Set Up Date Hired</a>
+                        <a href="../edit_completePersonnelData.php?dept=<?php echo $printDA_row['do_id']; ?>&personnel_id=<?php echo $printDA_row['personnel_id']; ?>" class="btn btn-warning btn-sm" style="color: white;">Set Up Date Hired</a>
                       
                       <small class="badge badge-danger">Wrong format: <?php echo $printDA_row['appointment_date']; ?></small>
                       <?php }else{

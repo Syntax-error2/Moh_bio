@@ -132,7 +132,7 @@
                 <td style="border: none; background-color: white;">
                 <button name="dateFilter" class="btn btn-primary"><i class="fa fa-filter"></i> Filter</button>
                 
-                <a style="color: white;" target="_blank" class="btn btn-info" href="printPersonnelSeminarData.php?dateFrom=<?php echo $dateFrom; ?>&dateTo=<?php echo $dateTo; ?>"><i class="fa fa-print"></i> Print</a>
+                <a style="color: white;" target="_blank" class="btn btn-info" href="../printPersonnelSeminarData.php?dateFrom=<?php echo $dateFrom; ?>&dateTo=<?php echo $dateTo; ?>"><i class="fa fa-print"></i> Print</a>
                 </td>
                 
                 </tr>

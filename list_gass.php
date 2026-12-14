@@ -14,7 +14,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-reference">
 
     <?php include('navbar_header.php'); ?>
     
@@ -41,10 +41,9 @@
           <div class="row page-title-block align-items-center">
             <div class="col-lg-8 col-md-8">
               <h2>Salary Grade</h2>
-              <p>Manage salary grade levels and rates</p>
             </div>
             <div class="col-lg-4 col-md-4 text-right">
-              <a style="color: white !important;" data-toggle="modal" data-target="#addGASS" href="#" class="btn btn-primary"><i class="fa fa-plus"></i> Add Salary Grade</a>
+              <a data-toggle="modal" data-target="#addGASS" href="#" class="btn btn-primary"><i class="fa fa-plus"></i> Add Salary Grade</a>
             </div>
           </div>
         </div>
@@ -62,7 +61,7 @@
           <!-- kinder 1     -->
               <div id="new-updates" class="card updates recent-updated">
                 <div id="updates-header" class="card-header d-flex justify-content-between align-items-center">
-                  <h5 class="mb-0">Salary Grade DataTable</h5>
+                  <h5 class="mb-0">Records</h5>
                   <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder"><i class="fa fa-angle-down"></i></a>
                 </div>
                 <div id="updates-boxKinder" role="tabpanel" class="collapse show">
@@ -213,8 +212,6 @@
                 </div>
               </div>
               <!-- kinder End-->
- 
- 
             </div>
             
           </div>

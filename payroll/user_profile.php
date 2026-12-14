@@ -25,7 +25,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-payroll">
 
     <?php include('navbar_header.php'); ?>
     
@@ -75,8 +75,8 @@
           <div class="row">
             <div class="col-lg-12 col-md-12">
             
-            <?php include('encode_daily_log_modal.php'); ?>
-            <?php include('updateMonthlyLog_modal.php'); ?>
+            <?php include('../encode_daily_log_modal.php'); ?>
+            <?php include('../updateMonthlyLog_modal.php'); ?>
             
               <!-- kinder 1     -->
               <div id="new-updates" class="card updates recent-updated">
@@ -332,9 +332,9 @@
                             <td><?php echo $peb_row['school_name']; ?></td>
                             </tr>
                             
-                            <?php //include('updateMonthlyLog_modal.php'); ?>
-                            <?php //include('print_monthly_attendance_modal_csf48.php'); ?>
-                            <?php //include('print_monthly_attendance_modal.php'); ?>
+                            <?php //include('../updateMonthlyLog_modal.php'); ?>
+                            <?php //include('../print_monthly_attendance_modal_csf48.php'); ?>
+                            <?php //include('../print_monthly_attendance_modal.php'); ?>
                             
                              <?php } ?>
                            
@@ -380,9 +380,9 @@
                         <td><?php echo $ps_row['event_date']; ?></td>
                         </tr>
                         
-                        <?php //include('updateMonthlyLog_modal.php'); ?>
-                        <?php //include('print_monthly_attendance_modal_csf48.php'); ?>
-                        <?php //include('print_monthly_attendance_modal.php'); ?>
+                        <?php //include('../updateMonthlyLog_modal.php'); ?>
+                        <?php //include('../print_monthly_attendance_modal_csf48.php'); ?>
+                        <?php //include('../print_monthly_attendance_modal.php'); ?>
                         
                          <?php } ?>
                        
@@ -410,7 +410,7 @@
                     <div role="document" class="modal-dialog">
                       <div class="modal-content">
                       
-                       <form action="save_add_personnel.php?cw=UserProfile&dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>" method="POST" enctype="multipart/form-data">
+                       <form action="../save_add_personnel.php?cw=UserProfile&dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>" method="POST" enctype="multipart/form-data">
       
                         <div class="modal-header">
                           <h5 id="exampleModalLabel" class="modal-title">UPDATE LOGIN SETTINGS</h5>

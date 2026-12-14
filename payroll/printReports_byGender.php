@@ -99,7 +99,7 @@
                  
                 <td style="border: none; background-color: white;">
                 <button name="genderFilter" class="btn btn-primary">Filter</button> 
-                <a style="color: white;" target="_blank" class="btn btn-info" href="printPersonnelGenderData.php?gender=<?php echo $gender; ?>"><i class="fa fa-print"></i> Print</a>
+                <a style="color: white;" target="_blank" class="btn btn-info" href="../printPersonnelGenderData.php?gender=<?php echo $gender; ?>"><i class="fa fa-print"></i> Print</a>
                 <br /><br />
                 </td>
                 

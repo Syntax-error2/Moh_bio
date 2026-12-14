@@ -1,0 +1,19 @@
+.month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0;text-align:center;font-variant-numeric:tabular-nums}
+.month-days a,.month-days span,.month-step{display:grid;place-items:center;min-height:46px;border-radius:5px}
+.month-step{width:44px;font-size:24px}
+.month-days [aria-current]{outline:2px solid #203843;outline-offset:-2px}
+.month-key{gap:6px;margin-bottom:14px}
+.month-key span{padding:4px 7px;border-radius:4px;font-size:12px}
+.cal-present{background:#ddf4e4;color:#14592e}
+.cal-review{background:#ffe4de;color:#8c2919}
+.cal-travel{background:#ede5ff;color:#543399}
+.cal-leave{background:#deedff;color:#194d87}
+.cal-late{background:#ffedc2;color:#724807}
+.cal-rest{background:#eef1f3;color:#58626d}
+.cal-future{background:white;border:1px solid #d8e0e6;color:#253441}
+.outside{color:#99a4b0}
+article[id]{scroll-margin-top:80px}
+article:target{background:#f1f9f4}
+#estimate{display:block;color:#16592e;font-weight:700}
+@media(max-width:400px){.month-days{gap:2px}#month-grid{padding-inline:9px}}
+@media print{#month-grid,.month-step,.minor{display:none}}

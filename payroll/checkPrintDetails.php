@@ -156,7 +156,7 @@ if($_POST['do_id']==="print_all"){
 <script>
     
     window.open('../print_TO_monthly_preview.php?dateFrom=<?php echo $_POST['dateFrom']; ?>', '_blank');
-    window.location='list_travel_order.php?cw=list_travel';
+    window.location='../list_travel_order.php?cw=list_travel';
     
 </script>
 

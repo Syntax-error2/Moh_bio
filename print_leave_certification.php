@@ -109,7 +109,7 @@ $guarantee_to = isset($_GET['guarantee_to']) && trim($_GET['guarantee_to']) !== 
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <link rel="shortcut icon" href="img/72123-mob_seal.png">
+    <link rel="shortcut icon" href="img/97763-moh-seal.jpg">
     <link rel="stylesheet" href="vendor/font-awesome/css/font-awesome.min.css">
     <title>Certification of Leave Credits - <?php echo htmlspecialchars($emp_name); ?></title>
     <style>
@@ -301,13 +301,13 @@ $guarantee_to = isset($_GET['guarantee_to']) && trim($_GET['guarantee_to']) !== 
         <table class="letterhead-table">
             <tr>
                 <td style="width: 80px; vertical-align: middle;">
-                    <img src="img/72123-mob_seal.png" style="width: 65px; height: 65px;">
+                    <img src="img/97763-moh-seal.jpg" style="width: 65px; height: 65px;">
                 </td>
                 <td style="vertical-align: middle; padding-left: 12px;">
                     <div class="republic-text">
                         <div>Republic of the Philippines</div>
                         <div>Province of Negros Occidental</div>
-                        <div style="font-weight: bold; font-size: 14px;">MUNICIPALITY OF BINALBAGAN</div>
+                        <div style="font-weight: bold; font-size: 14px;">MUNICIPALITY OF HINOBA-AN</div>
                         <div style="font-weight: bold; font-size: 12px; color: #222;">HUMAN RESOURCE MANAGEMENT OFFICE</div>
                     </div>
                 </td>
@@ -352,7 +352,7 @@ $guarantee_to = isset($_GET['guarantee_to']) && trim($_GET['guarantee_to']) !== 
 
         <!-- Body Paragraph 3 (Given Date) -->
         <p class="cert-body-p">
-            Given this <?php echo htmlspecialchars($given_date); ?> at Binalbagan, Negros Occidental.
+            Given this <?php echo htmlspecialchars($given_date); ?> at Hinoba-an, Negros Occidental.
         </p>
 
         <!-- Signatory Block -->

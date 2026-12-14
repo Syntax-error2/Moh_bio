@@ -59,7 +59,7 @@ if (!empty($personnel['fingerprint_template'])) {
 </head>
 <body>
   <?php include('menu_sidebar.php'); ?>
-  <div class="page">
+  <div class="page hr-module hr-attendance">
     <?php include('navbar_header.php'); ?>
     
     <div class="breadcrumb-holder" style="padding: 10px 0;">
@@ -78,7 +78,7 @@ if (!empty($personnel['fingerprint_template'])) {
           <div class="col-lg-10 mx-auto">
             <div class="card" style="margin-bottom: 10px;">
               <div class="card-header d-flex justify-content-between align-items-center">
-                <h4><i class="fa fa-fingerprint text-success"></i> Multi-Finger Biometric Enrollment</h4>
+                <h4><i class="fa fa-hand-pointer-o text-success"></i> Multi-Finger Biometric Enrollment</h4>
                 <button id="btnInit" class="btn btn-sm" style="border-radius: 6px; padding: 6px 16px; font-weight: 600; background: #64748b; color: white; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" onclick="initScanner()">Initialize Scanner</button>
               </div>
               <div class="card-body">

@@ -1,10 +1,13 @@
     <!-- Side Navbar -->
-    <nav class="side-navbar">
+    <link rel="stylesheet" media="screen" href="css/civic-shell.css?v=3">
+    <link rel="stylesheet" media="screen" href="css/hr-modules.css?v=1">
+    <link rel="stylesheet" media="screen" href="css/hr-workspace.css?v=3">
+    <nav id="civic-navigation" class="side-navbar civic-sidebar" aria-label="Main navigation">
       <div class="side-navbar-wrapper">
-        <!-- Sidebar Header    -->
+        <button class="civic-close d-print-none" type="button" aria-label="Close navigation"><i class="fa fa-times" aria-hidden="true"></i></button>
         <div class="sidenav-header d-flex align-items-center justify-content-center">
           <!-- User Info-->
-          <div class="sidenav-header-inner text-center"><img src="img/<?php echo $sf_row['logo']; ?>" alt="person" class="img-fluid rounded-circle">
+          <div class="sidenav-header-inner text-center"><img src="img/<?php echo $sf_row['logo']; ?>" alt="" class="img-fluid rounded-circle">
             <h2 class="h5"><?php echo $name; ?></h2>
             
         <?php
@@ -58,10 +61,11 @@
               </ul>
             </li>
             
-            <li><a href="#personnels_dd" aria-expanded="false" data-toggle="collapse"> <i class="icon-user"></i>Personnel Mngt.</a>
+            <li><a href="#personnels_dd" aria-expanded="false" data-toggle="collapse"> <i class="icon-user"></i>Personnel</a>
               <ul id="personnels_dd" class="collapse list-unstyled ">
+                <?php include __DIR__ . '/ess/reviewer_menu.php'; ?>
                 
-                <li><a href="list_personnel.php?dept=All"><i class="icon-user"></i> Personnels
+                <li><a href="list_personnel.php?dept=All"><i class="icon-user"></i> Personnel
                 <div class="badge badge-warning"> <?php echo $perCtr_all; ?></div></a></li>
                 
                 <li><a href="list_dept.php"> <i class="fa fa-tasks"></i>Dept. / Offices
@@ -81,7 +85,7 @@
               </ul>
             </li>
             
-            <li><a href="#leave_travel_dd" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-plane"></i>Leave/Travel Mngt. </a>
+            <li><a href="#leave_travel_dd" aria-expanded="false" data-toggle="collapse"> <i class="fa fa-plane"></i>Leave &amp; travel </a>
               <ul id="leave_travel_dd" class="collapse list-unstyled ">
                 <li><a href="list_travel_order.php?cw=list_travel"> <i class="fa fa-plane"></i>Travel Bulletin</a></li>
                 <li><a href="list_leave.php?cw=list_leave"> <i class="fa fa-arrow-circle-left"></i>Leave Bulletin</a></li>
@@ -103,7 +107,7 @@
             <li><a href="#payroll_dd" aria-expanded="false" data-toggle="collapse"> <i class="icon-bill"></i>Payroll System </a>
               <ul id="payroll_dd" class="collapse list-unstyled ">
                 <li><a href="payroll/home.php"> <i class="icon-home"></i>Dashboard</a></li>
-                <li><a href="payroll/list_personnel.php?dept=All"> <i class="icon-user"></i>Personnels</a></li>
+                <li><a href="payroll/list_personnel.php?dept=All"> <i class="icon-user"></i>Personnel</a></li>
                 
                 <li><a href="#main_payroll_templates_dd" aria-expanded="false" data-toggle="collapse"> <i class="icon-bill"></i>Payroll Templates</a>
                   <ul id="main_payroll_templates_dd" class="collapse list-unstyled" style="padding-left: 20px; font-size: 0.9em;">
@@ -168,34 +172,6 @@
         
       </div>
     </nav>
+    <div class="civic-backdrop" aria-hidden="true"></div>
     
-    <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        var currentPath = window.location.pathname;
-        if (currentPath.endsWith('/')) currentPath += 'index.php';
-
-        var links = document.querySelectorAll('#side-main-menu a');
-        
-        links.forEach(function(link) {
-            var href = link.getAttribute('href');
-            if (!href || href.startsWith('#')) return;
-            
-            try {
-                var linkUrl = new URL(link.href); // link.href gets the absolute resolved URL
-                if (linkUrl.pathname === currentPath) {
-                    link.parentElement.classList.add('active');
-                    
-                    var dropdown = link.closest('ul.collapse');
-                    if (dropdown) {
-                        dropdown.classList.add('show');
-                        var parentLink = dropdown.previousElementSibling;
-                        if (parentLink) {
-                            parentLink.setAttribute('aria-expanded', 'true');
-                            parentLink.parentElement.classList.add('active');
-                        }
-                    }
-                }
-            } catch(e) {}
-        });
-    });
-    </script>
+    <script defer src="js/civic-sidebar.js"></script>

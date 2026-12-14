@@ -46,84 +46,6 @@ try {
 ?>
 
 <style>
-    .dashboard-card {
-        background: white;
-        border-radius: 8px;
-        padding: 20px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        transition: all 0.3s ease;
-        height: 100%;
-    }
-    .dashboard-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        transform: translateY(-2px);
-    }
-    .quick-link-card {
-        background: #33b35a;
-        color: white;
-        border-radius: 8px;
-        padding: 25px;
-        margin-bottom: 15px;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        border: none;
-        text-decoration: none;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-height: 160px;
-    }
-    .quick-link-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 20px rgba(51, 179, 90, 0.4);
-        color: white;
-        text-decoration: none;
-    }
-    .quick-link-card i {
-        font-size: 2.5rem;
-        margin-bottom: 10px;
-        display: block;
-    }
-    .quick-link-card h4 {
-        margin: 0;
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #ffffff;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
-    }
-    .quick-link-card p {
-        margin: 5px 0 0 0;
-        font-size: 0.85rem;
-        color: rgba(255, 255, 255, 0.95);
-        text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    }
-    .stat-box {
-        text-align: center;
-        padding: 20px;
-        background: #ffffff;
-        border-radius: 12px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        border: 1px solid #e9ecef;
-        transition: all 0.3s ease;
-    }
-    .stat-box:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 15px rgba(0,0,0,0.1);
-    }
-    .stat-box h3 {
-        font-size: 2.5rem;
-        margin: 0;
-        color: #33b35a;
-        font-weight: 700;
-    }
-    .stat-box p {
-        margin: 5px 0 0 0;
-        color: #6c757d;
-        font-size: 0.95rem;
-        font-weight: 500;
-    }
     .guide-step {
         background: #f8f9fa;
         border: 1px solid #e9ecef;
@@ -132,7 +54,7 @@ try {
         border-radius: 8px;
     }
     .guide-step h5 {
-        color: #33b35a;
+        color: #176936;
         margin: 0 0 10px 0;
         font-weight: 600;
     }
@@ -140,24 +62,9 @@ try {
         margin: 0;
         color: #495057;
     }
-    .welcome-banner {
-        background: linear-gradient(135deg, #33b35a 0%, #218838 100%);
-        color: white;
-        padding: 35px 40px;
-        border-radius: 12px;
-        margin-bottom: 30px;
-        box-shadow: 0 6px 20px rgba(51, 179, 90, 0.3);
-    }
-    .welcome-banner h2 {
-        margin: 0 0 10px 0;
-        font-size: 2.2rem;
-        font-weight: 700;
-    }
-    .welcome-banner p {
-        margin: 0;
-        opacity: 0.95;
-        font-size: 1.1rem;
-    }
+
+
+
     .menu-category {
         background: white;
         border-radius: 8px;
@@ -166,7 +73,7 @@ try {
         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     .menu-category h4 {
-        color: #33b35a;
+        color: #176936;
         margin: 0 0 15px 0;
         padding-bottom: 10px;
         border-bottom: 2px solid #f8f9fa;
@@ -182,10 +89,9 @@ try {
         text-decoration: none;
     }
     .menu-item:hover {
-        background: #33b35a;
+        background: #207739;
         color: white;
         text-decoration: none;
-        transform: translateX(5px);
     }
     .menu-item i {
         width: 25px;
@@ -198,7 +104,7 @@ try {
 
 <?php include('menu_sidebar.php'); ?>
 
-<div class="page">
+<div class="page hr-module hr-payroll">
 
 <?php include('navbar_header.php');
 
@@ -210,23 +116,10 @@ if($session_access == "User") { ?>
 
 <?php if($session_access == "Admin") { ?>
 
-<section class="dashboard" style="padding: 20px;">
+<section class="dashboard payroll-overview">
     <div class="container-fluid">
         
-        <!-- Welcome Banner -->
-        <div class="welcome-banner">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h2><i class="icon-bill"></i> Payroll Management System</h2>
-                    <p>Welcome back, <?php echo $name; ?>! Manage payroll templates, process payroll runs, and track payroll history all in one place.</p>
-                </div>
-                <div class="col-md-4 text-right">
-                    <h4 style="margin: 0;"><?php echo date("l, F d, Y"); ?></h4>
-                    <p style="margin: 5px 0 0 0; font-size: 0.9rem;"><?php echo date("h:i A"); ?></p>
-                </div>
-            </div>
-        </div>
-
+        <h1 class="payroll-heading">Payroll overview</h1>
         <!-- Quick Statistics -->
         <div class="row">
             <div class="col-md-3">
@@ -255,10 +148,10 @@ if($session_access == "User") { ?>
             </div>
         </div>
 
-        <!-- Quick Access Menu -->
+        <!-- Payroll tasks Menu -->
         <div class="row mt-4">
             <div class="col-md-12">
-                <h3 style="margin-bottom: 20px;"><i class="fa fa-bolt"></i> Quick Access</h3>
+                <h3 style="margin-bottom: 20px;"><i class="fa fa-bolt"></i> Payroll tasks</h3>
             </div>
         </div>
 
@@ -333,7 +226,7 @@ if($session_access == "User") { ?>
         <div class="row mt-4">
                 <div class="col-md-6 mb-4">
                 <div class="dashboard-card">
-                    <h4 style="color: #33b35a; margin-bottom: 20px;">
+                    <h4 style="color: #176936; margin-bottom: 20px;">
                         <i class="fa fa-book"></i> Quick Start Guide
                     </h4>
                     
@@ -373,39 +266,39 @@ if($session_access == "User") { ?>
 
             <div class="col-md-6 mb-4">
                 <div class="dashboard-card">
-                    <h4 style="color: #33b35a; margin-bottom: 20px;">
+                    <h4 style="color: #176936; margin-bottom: 20px;">
                         <i class="fa fa-map"></i> Payroll Workflow
                     </h4>
                     
                     <div style="text-align: center; padding: 20px;">
                         <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
-                            <i class="icon-bill" style="font-size: 2rem; color: #33b35a;"></i>
+                            <i class="icon-bill" style="font-size: 2rem; color: #176936;"></i>
                             <h5 style="margin: 10px 0 5px 0;">Create Template</h5>
                             <p style="margin: 0; font-size: 0.85rem; color: #6c757d;">Define income & deduction items</p>
                         </div>
                         
                         <div style="text-align: center; margin: 10px 0;">
-                            <i class="fa fa-arrow-down" style="font-size: 1.5rem; color: #33b35a;"></i>
+                            <i class="fa fa-arrow-down" style="font-size: 1.5rem; color: #176936;"></i>
                         </div>
                         
                         <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
-                            <i class="icon-user" style="font-size: 2rem; color: #33b35a;"></i>
+                            <i class="icon-user" style="font-size: 2rem; color: #176936;"></i>
                             <h5 style="margin: 10px 0 5px 0;">Configure Personnel</h5>
                             <p style="margin: 0; font-size: 0.85rem; color: #6c757d;">Set individual amounts</p>
                         </div>
                         
                         <div style="text-align: center; margin: 10px 0;">
-                            <i class="fa fa-arrow-down" style="font-size: 1.5rem; color: #33b35a;"></i>
+                            <i class="fa fa-arrow-down" style="font-size: 1.5rem; color: #176936;"></i>
                         </div>
                         
                         <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
-                            <i class="fa fa-cogs" style="font-size: 2rem; color: #33b35a;"></i>
+                            <i class="fa fa-cogs" style="font-size: 2rem; color: #176936;"></i>
                             <h5 style="margin: 10px 0 5px 0;">Generate Payroll Run</h5>
                             <p style="margin: 0; font-size: 0.85rem; color: #6c757d;">Process payroll automatically</p>
                         </div>
                         
                         <div style="text-align: center; margin: 10px 0;">
-                            <i class="fa fa-arrow-down" style="font-size: 1.5rem; color: #33b35a;"></i>
+                            <i class="fa fa-arrow-down" style="font-size: 1.5rem; color: #176936;"></i>
                         </div>
                         
                         <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
@@ -515,21 +408,9 @@ if($session_access == "User") { ?>
         <!-- Help & Support -->
         <div class="row mt-4">
             <div class="col-md-12">
-                <div class="dashboard-card" style="background: #33b35a; color: white;">
-                    <div class="row align-items-center">
-                        <div class="col-md-8">
-                            <h4 style="color: white; margin: 0 0 10px 0;">
-                                <i class="fa fa-question-circle"></i> Need Help?
-                            </h4>
-                            <p style="margin: 0;">Check out our comprehensive documentation and guides for detailed instructions on using the payroll system.</p>
-                        </div>
-                        <div class="col-md-4 text-right">
-                            <a href="PAYROLL_SYSTEM_GUIDE.md" target="_blank" class="btn btn-light btn-lg">
-                                <i class="fa fa-book"></i> View Documentation
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                <a class="payroll-guide" href="PAYROLL_SYSTEM_GUIDE.md" target="_blank" rel="noopener">
+                    <i class="fa fa-book"></i> Open the payroll guide
+                </a>
             </div>
         </div>
 

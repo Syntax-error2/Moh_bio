@@ -1,16 +1,12 @@
 <?php
-include('session.php');
-include('dbcon.php');
-require_once('dtr_sync_lib.php');
+require_once __DIR__ . '/dbcon.php';
+require_once __DIR__ . '/admin_access.php';
+$adminAccount = requireHrisAdministrator($conn);
+requireHrisAdminForm();
+require_once __DIR__ . '/dtr_sync_lib.php';
 
-// Restrict to authorized users
-if (!isset($_SESSION['id']) && !isset($_SESSION['username'])) {
-    http_response_code(403);
-    die("Access denied. Please log in first.");
-}
-
-$options = array_merge($_GET, $_POST);
-$options['username'] = $_SESSION['username'] ?? ($user_row['username'] ?? 'admin');
+$options = $_POST;
+$options['username'] = $adminAccount['username'];
 
 try {
     $result = buildDtrExportPackage($conn, $options);
@@ -24,9 +20,6 @@ try {
         header('Location: dtr_sync_manager.php');
         exit;
     }
-
-    // Automatically archive a copy into the spare folder for the new server
-    $sparePath = saveDtrPackageToSpareFolder($result['filename'], $result['json']);
 
     // Stream download directly to client's browser/USB
     header('Content-Type: application/octet-stream');

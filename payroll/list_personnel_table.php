@@ -59,13 +59,12 @@
                             
                             <div class="dropdown-menu">
                             
-                            <a title="Print Civil Service Form 48..." data-toggle="modal" data-target="#print_monthly_attendance_csf48<?php echo $personnel_id; ?>" href="#" class="dropdown-item"><i class="fa fa-print"></i> CSForm 48</a>
-                            <a title="Print detailed DTR..." data-toggle="modal" data-target="#print_monthly_attendance<?php echo $personnel_id; ?>" href="#" class="dropdown-item"><i class="fa fa-print"></i> Detailed DTR <small>(Monthly)</small></a>
-                            <a title="Print Log Validations history..." data-toggle="modal" data-target="#print_monthly_LV<?php echo $personnel_id; ?>" href="#" class="dropdown-item"><i class="fa fa-image"></i> Log Validation History <small>(Monthly)</small></a>
+                            <a title="View Income & Compensation..." href="list_personnel_income.php?dept=<?php echo urlencode($staff_row['do_id']); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>" class="dropdown-item"><i class="fa fa-money"></i> Income &amp; Compensation</a>
+                            <a title="View Deductions..." href="list_personnel_deductions.php?dept=<?php echo urlencode($staff_row['do_id']); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>" class="dropdown-item"><i class="fa fa-minus-circle"></i> Deductions</a>
+                            <a title="View Pay History..." href="list_personnel_pay_history.php?dept=<?php echo urlencode($staff_row['do_id']); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>" class="dropdown-item"><i class="fa fa-history"></i> Pay History</a>
                             <div class="dropdown-divider"></div>
-                             
-                            <a title="View 201 files..." data-toggle="modal" data-target="#download201Files<?php echo $personnel_id; ?>" href="#" class="dropdown-item"><i class="fa fa-search"></i>  201 File Archive</a>
-                            <a title="Add/Upload 201 files..." data-toggle="modal" data-target="#add201Files<?php echo $personnel_id; ?>" href="#" class="dropdown-item"><i class="fa fa-plus"></i> 201 Files</a>
+                            <a title="Generate Payslip..." href="generate_payslip.php?dept=<?php echo urlencode($staff_row['do_id']); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>" target="_blank" class="dropdown-item"><i class="fa fa-print"></i> Generate Payslip</a>
+                            <a title="Open HRIS Personnel Profile..." href="../list_personnel_individual_details.php?dept=<?php echo urlencode($staff_row['do_id']); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>" class="dropdown-item"><i class="fa fa-user"></i> HRIS Profile &amp; DTR</a>
                            
                             </div>
                         

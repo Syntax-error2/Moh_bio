@@ -73,7 +73,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-requests">
 
     <?php include('navbar_header.php'); ?>
     
@@ -98,7 +98,6 @@
           <div class="row mb-3">
             <div class="col-lg-8">
               <h2>Leave Bulletin</h2>
-              <p class="text-muted">View and monitor employee leave applications</p>
             </div>
             <div class="col-lg-4 text-right">
               <!--
@@ -114,31 +113,21 @@
             <div class="col-lg-12">
               <div class="card">
                 <div class="card-body">
-                  <form method="POST" class="form-inline">
-                    <label class="mr-2"><i class="fa fa-filter"></i> Filter by Date Range:</label>
-                    
-                    <div class="form-group mr-2">
-                      <label class="mr-2">From:</label>
-                      <input type="date" name="date_from" class="form-control" value="<?php echo htmlspecialchars($date_from); ?>" required />
-                    </div>
-                    
-                    <div class="form-group mr-2">
-                      <label class="mr-2">To:</label>
-                      <input type="date" name="date_to" class="form-control" value="<?php echo htmlspecialchars($date_to); ?>" required />
-                    </div>
-                    
-                    <button type="submit" name="filter_date_range" class="btn btn-primary mr-2">
-                      <i class="fa fa-search"></i> Apply Filter
+                  <form method="POST" class="record-filters">
+                  <label>From<input type="date" name="date_from" class="form-control" value="<?php echo htmlspecialchars($date_from); ?>" required /></label>
+                  <label>To<input type="date" name="date_to" class="form-control" value="<?php echo htmlspecialchars($date_to); ?>" required /></label>
+                  <div class="filter-actions">
+                    <button type="submit" name="filter_date_range" class="btn btn-primary">
+                      <i class="fa fa-search"></i> Apply
                     </button>
-                    
-                    <a href="list_leave.php" class="btn btn-secondary mr-2">
+                    <a href="list_leave.php" class="btn btn-secondary">
                       <i class="fa fa-refresh"></i> Reset
                     </a>
-                    
                     <button type="button" class="btn btn-info" onclick="printLeaveApplicationsReport()">
                       <i class="fa fa-print"></i> Print Report
                     </button>
-                  </form>
+                  </div>
+                </form>
                 </div>
               </div>
             </div>

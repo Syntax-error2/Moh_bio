@@ -1,12 +1,7 @@
 <?php
-include('session.php');
-include('dbcon.php');
-
-if (!isset($_SESSION['id']) && !isset($_SESSION['username'])) {
-    http_response_code(403);
-    die("Access denied. Please log in first.");
-}
-
+require_once __DIR__ . '/dbcon.php';
+require_once __DIR__ . '/admin_access.php';
+$adminAccount = requireHrisAdministrator($conn);
 $logFile = __DIR__ . DIRECTORY_SEPARATOR . 'dtr_exports' . DIRECTORY_SEPARATOR . 'auto_export.log';
 $content = file_exists($logFile) ? file_get_contents($logFile) : 'No auto-export activity recorded yet.';
 ?>

@@ -1,0 +1,16 @@
+{
+  "name": "Hinoba-an Employee Portal",
+  "short_name": "My HRIS",
+  "display": "standalone",
+  "start_url": "../employee.php",
+  "scope": "../",
+  "theme_color": "#393836",
+  "background_color": "#f4f7fa",
+  "icons": [
+    {
+      "src": "../img/moh seal.jpg",
+      "type": "image/jpeg",
+      "sizes": "any"
+    }
+  ]
+}

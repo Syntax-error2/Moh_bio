@@ -16,7 +16,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-requests">
 
     <?php include('navbar_header.php'); ?>
     

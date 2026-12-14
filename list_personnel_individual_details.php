@@ -35,7 +35,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-profile">
 
     <?php include('navbar_header.php'); ?>
     
@@ -135,14 +135,13 @@
           <div class="row">
             <div class="col-lg-8">
               <h2>Personal Information</h2>
-              <p class="text-small text-secondary">View and manage personnel profile details</p>
             </div>
 
-            <div class="col-lg-4 text-right">
+            <div class="col-lg-4 text-right profile-tools">
               <?php if ($session_access !== 'User') { ?>
-                <a class="btn btn-primary" style="color: white;" href="edit_completePersonnelData.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"><i class="fa fa-pencil"></i> PERSONAL INFORMATION</a>
+                <a class="btn btn-primary" href="edit_completePersonnelData.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"><i class="fa fa-pencil"></i> Edit profile</a>
               <?php } ?>
-              <a class="btn btn-info" style="color: white;" title="Print personal information..." href="printPersonnelDataSheet_detailed_PI.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
+              <a class="btn btn-info" style="color: white;" aria-label="Print profile" title="Print profile" href="printPersonnelDataSheet_detailed_PI.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
             </div>
 
             <div class="col-lg-12 mb-3">

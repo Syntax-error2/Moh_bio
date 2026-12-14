@@ -119,4 +119,3 @@ if(isset($_POST['adjust_leave'])){
     <?php
 }
 ?>
-// Final fix applied by AI

@@ -29,7 +29,7 @@
                          
                         <div style="margin: 10px 10px 10px 12px;" class="form-group row">
                         
-                        <script src="js/jquery-latest.js"></script>
+                        <!-- jQuery is already loaded by the parent page -->
        
                         
                         <div class="col-lg-12">

@@ -54,7 +54,8 @@ include('header.php');
 include('menu_sidebar.php');
 ?>
 
-<div class="page">
+<div class="page hr-module hr-payroll">
+    <?php include('navbar_header.php'); ?>
     <div class="page-content">
         <div class="container-fluid">
             

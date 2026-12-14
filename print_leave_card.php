@@ -21,7 +21,7 @@ $name = strtoupper($staff['lname'] . ', ' . $staff['fname'] . ' ' . $staff['mnam
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <link rel="shortcut icon" href="img/72123-mob_seal.png">
+    <link rel="shortcut icon" href="img/97763-moh-seal.jpg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <title>Leave Card - <?php echo $name; ?></title>
     <style>
@@ -382,13 +382,13 @@ $order = isset($_GET['order']) && strtolower(trim($_GET['order'])) === 'desc' ? 
         <table style="width: 100%; border: none; margin-bottom: 0;">
             <tr style="border: none;">
                 <td style="width: 80px; border: none; text-align: left; vertical-align: middle;">
-                    <img src="img/72123-mob_seal.png" class="logo-img" style="width: 65px; height: 65px;">
+                    <img src="img/97763-moh-seal.jpg" class="logo-img" style="width: 65px; height: 65px;">
                 </td>
                 <td style="border: none; text-align: left; vertical-align: middle;">
                     <div class="republic-text" style="font-size: 12px; line-height: 1.2;">
                         <div>Republic of the Philippines</div>
                         <div>Province of Negros Occidental</div>
-                        <div>Municipality of Binalbagan</div>
+                        <div>Municipality of Hinoba-an</div>
                         <div style="font-weight: bold; font-size: 11px;">HUMAN RESOURCE MANAGEMENT OFFICE</div>
                     </div>
                 </td>

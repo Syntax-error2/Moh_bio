@@ -1,8 +1,8 @@
-<!DOCTYPE html>
-<html>
-  <?php
+<?php
    include('session.php');
-   include('header.php');
+   require_once __DIR__ . '/admin_access.php';
+   requireHrisAdministrator($conn);
+   $formToken = htmlspecialchars(hrisAdminFormToken(), ENT_QUOTES, 'UTF-8');
    require_once('dtr_sync_lib.php');
 
    // 1. Fetch live unexported counts
@@ -24,16 +24,16 @@
    $spareFiles = listSpareFolderFiles();
    $spareFilesCount = count($spareFiles);
 
-   // 4. Live Windows Task Scheduler status for 15th & 30th Auto-Export
+   // 4. Windows Task Scheduler registration status for the two cutoff tasks.
    $is15thActive = false;
    $is30thActive = false;
    $out15 = [];
-   @exec('schtasks /query /tn "MOB_BIO_DTR_Export_15th" /fo CSV /nh 2>nul', $out15);
+   @exec('schtasks /query /tn "MOH_BIO_DTR_Export_15th" /fo CSV /nh 2>nul', $out15);
    if (!empty($out15[0]) && (stripos($out15[0], 'Ready') !== false || stripos($out15[0], 'Running') !== false)) {
        $is15thActive = true;
    }
    $out30 = [];
-   @exec('schtasks /query /tn "MOB_BIO_DTR_Export_30th" /fo CSV /nh 2>nul', $out30);
+   @exec('schtasks /query /tn "MOH_BIO_DTR_Export_30th" /fo CSV /nh 2>nul', $out30);
    if (!empty($out30[0]) && (stripos($out30[0], 'Ready') !== false || stripos($out30[0], 'Running') !== false)) {
        $is30thActive = true;
    }
@@ -44,13 +44,19 @@
        $flash = $_SESSION['dtr_sync_flash'];
        unset($_SESSION['dtr_sync_flash']);
    }
-   ?>
+?>
+<!DOCTYPE html>
+<html>
+  <?php include('header.php'); ?>
   
   <body>
+    <form id="dtr-folder-import" method="post" action="dtr_import_folder.php">
+      <input type="hidden" name="hris_admin_token" value="<?php echo $formToken; ?>">
+    </form>
   
   <?php include('menu_sidebar.php'); ?>
 
-    <div class="page">
+    <div class="page hr-module hr-attendance">
 
     <?php include('navbar_header.php'); ?>
     
@@ -79,6 +85,13 @@
                 <?php if (!empty($flash['message'])): ?>
                   <div><?php echo htmlspecialchars($flash['message']); ?></div>
                 <?php endif; ?>
+                <?php if (!empty($flash['file_errors'])): ?>
+                  <ul class="mb-0">
+                    <?php foreach ($flash['file_errors'] as $fileError): ?>
+                      <li><?php echo htmlspecialchars($fileError); ?></li>
+                    <?php endforeach; ?>
+                  </ul>
+                <?php endif; ?>
                 <?php if (!empty($flash['details'])): ?>
                   <div style="margin-top: 8px; font-size: 13px;">
                     <div><strong>Target:</strong> <?php echo htmlspecialchars($flash['details']['file_name'] ?? ''); ?> | <strong>Exported:</strong> <?php echo htmlspecialchars($flash['details']['exported_at'] ?? ''); ?></div>
@@ -98,6 +111,22 @@
                       <?php if (isset($flash['details']['bio_skipped'])): ?>
                         <span class="badge badge-secondary"><?php echo $flash['details']['bio_skipped']; ?> Duplicate Bio Sessions Skipped</span>
                       <?php endif; ?>
+                      <?php if (!empty($flash['details']['unmatched'])): ?>
+                        <div class="mt-2 p-2 bg-light border border-danger text-danger rounded small">
+                          <strong><i class="fa fa-exclamation-triangle"></i> Notice: The following staff could not be matched to an active employee record (skipped):</strong>
+                          <ul class="mb-0 mt-1 pl-3">
+                            <?php foreach (array_slice($flash['details']['unmatched'], 0, 15, true) as $uId => $uName): ?>
+                              <li><strong><?php echo htmlspecialchars($uName); ?></strong> (Identifier: <code><?php echo htmlspecialchars($uId); ?></code>)</li>
+                            <?php endforeach; ?>
+                            <?php if (count($flash['details']['unmatched']) > 15): ?>
+                              <li><em>...and <?php echo (count($flash['details']['unmatched']) - 15); ?> more unmatched staff.</em></li>
+                            <?php endif; ?>
+                          </ul>
+                          <div class="mt-1 text-muted" style="font-size: 11px;">
+                            <i class="fa fa-info-circle"></i> To resolve, verify their Biometric ID, RFID tag, or Employee ID Code on the Main Server.
+                          </div>
+                        </div>
+                      <?php endif; ?>
                     </div>
                   </div>
                 <?php endif; ?>
@@ -110,17 +139,19 @@
 
             <!-- LEFT CARD: EXPORT -->
             <div class="col-lg-6" style="margin-bottom: 16px;">
-              <div class="card user-activity" style="border-bottom: 2px solid green; border-top: 1px solid green; border-left: 1px solid green; border-right: 1px solid green;">
-                <h2 class="display h4"><i class="fa fa-arrow-up"></i> Export .DTR File (Infirmary Server)</h2>
+              <div class="card user-activity transfer-panel">
+                <h2 class="display h4"><i class="fa fa-arrow-up"></i> Export DTR from the infirmary server</h2>
                 <div class="page-statistics-left">
+                <p class="small text-muted">Exports attendance saved on this server for employees from all offices. Use the filters below to choose the dates and whether to include previously exported records.</p>
                 <form class="form-horizontal" method="POST">
+                  <input type="hidden" name="hris_admin_token" value="<?php echo $formToken; ?>">
                   
                   <div class="form-group">
                     <label class="control-label" style="font-weight: bold;">Export Filter Preset:</label>
                     <select name="filter_type" id="filter_type" class="form-control" onchange="updateFilterUI()">
                       <option value="unexported" selected>All Unexported Records Only (Pending: <?php echo ($bioUnexportedCount + $logsUnexportedCount); ?>)</option>
                       <option value="first_15">1st - 15th Cut-off (15 Days)</option>
-                      <option value="second_15">16th - End of Month Cut-off (15 Days)</option>
+                      <option value="second_15">16th - End of Month Cut-off</option>
                       <option value="whole_month">1 Whole Month</option>
                       <option value="last_15_days">Last 15 Days (Recent)</option>
                       <option value="custom">Custom Date Range (From - To)</option>
@@ -216,10 +247,11 @@
 
             <!-- RIGHT CARD: IMPORT -->
             <div class="col-lg-6" style="margin-bottom: 16px;">
-              <div class="card user-activity" style="border-bottom: 2px solid green; border-top: 1px solid green; border-left: 1px solid green; border-right: 1px solid green;">
-                <h2 class="display h4"><i class="fa fa-arrow-down"></i> Import .DTR File (Main / New Server)</h2>
+              <div class="card user-activity transfer-panel">
+                <h2 class="display h4"><i class="fa fa-arrow-down"></i> Import DTR to the main or new server</h2>
                 <div class="page-statistics-left">
                 <form class="form-horizontal" action="dtr_import_process.php" method="POST" enctype="multipart/form-data">
+                  <input type="hidden" name="hris_admin_token" value="<?php echo $formToken; ?>">
                   <fieldset>
                     
                     <div class="form-group">
@@ -229,29 +261,28 @@
                     </div>
 
                     <div class="alert alert-light border" style="font-size: 13px; margin-top: 15px; margin-bottom: 15px;">
-                      <strong><i class="fa fa-shield text-success"></i> Zero Duplicate Guarantee &amp; Smart Merging:</strong>
+                      <strong><i class="fa fa-shield text-success"></i> Import checks</strong>
                       <ul style="padding-left: 18px; margin-bottom: 0; margin-top: 6px;">
-                        <li><strong>Duplicate Immunity:</strong> Existing punches matching flow or timestamp are safely skipped.</li>
-                        <li><strong>Smart Session Merging:</strong> Afternoon clock-outs automatically complete open morning sessions.</li>
-                        <li><strong>Multi-Identifier Match:</strong> Resolves employees via biometric ID, RFID tag, ID code, or full name.</li>
-                        <li><strong>Form 48 Integrity:</strong> Guarantees clean 1-punch-per-flow display on CSC Form 48.</li>
+                        <li>Verifies the file checksum when present and skips punches already imported.</li>
+                        <li>Keeps distinct punches and uses a shared timestamp to match session updates.</li>
+                        <li>Reports unresolved employee matches and conflicting HR corrections for review.</li>
                       </ul>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 15px;">
                       <button type="submit" name="Import" class="btn btn-primary btn-block">
-                        <i class="fa fa-arrow-down"></i> IMPORT DTR FILE TO DATABASE
+                        <i class="fa fa-arrow-down"></i> Import DTR file
                       </button>
                     </div>
 
                     <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed #ddd;">
                       <label class="control-label" style="font-weight: bold;"><i class="fa fa-server text-success"></i> New Server / Auto-Import:</label>
                       <p class="small text-muted" style="margin-bottom: 8px;">
-                        If files are placed directly into the spare folder (via LAN network share or USB drop), click below to import them all automatically with zero duplicates:
+                        Import attendance files placed in the spare folder through a LAN share or USB drive.
                       </p>
-                      <a href="dtr_import_folder.php" class="btn btn-outline-success btn-block" onclick="return confirm('Process and import all pending .dtr files found in the spare folder? Duplicates will be safely skipped.');">
+                      <button type="submit" form="dtr-folder-import" class="btn btn-outline-success btn-block" onclick="return confirm('Import all pending DTR files?');">
                         <i class="fa fa-folder-open"></i> AUTO-IMPORT ALL PENDING FROM SPARE FOLDER (<?php echo $spareFilesCount; ?> PENDING)
-                      </a>
+                      </button>
                     </div>
 
                   </fieldset>
@@ -262,24 +293,24 @@
 
             <!-- BOTTOM CARD: SPARE FOLDER ARCHIVES FOR NEW SERVER -->
             <div class="col-lg-12" style="margin-bottom: 24px;">
-              <div class="card user-activity" style="border-bottom: 2px solid green; border-top: 1px solid green; border-left: 1px solid green; border-right: 1px solid green;">
+              <div class="card user-activity transfer-panel">
                 <div class="d-flex justify-content-between align-items-center" style="margin-bottom: 12px;">
                   <h2 class="display h4" style="margin-bottom: 0;">
-                    <i class="fa fa-folder-open text-success"></i> DTR Spare Folder Archives (<code>c:\xampp\htdocs\mob_bio\dtr_exports\</code>)
+                    <i class="fa fa-folder-open text-success"></i> DTR Spare Folder Archives (<code>c:\xampp\htdocs\moh_bio\dtr_exports\</code>)
                   </h2>
-                  <a href="dtr_import_folder.php" class="btn btn-sm btn-success" onclick="return confirm('Process and import all pending files from the spare folder?');">
+                  <button type="submit" form="dtr-folder-import" class="btn btn-sm btn-success" onclick="return confirm('Import all pending DTR files?');">
                     <i class="fa fa-refresh"></i> Process &amp; Auto-Import All (<?php echo $spareFilesCount; ?>)
-                  </a>
+                  </button>
                 </div>
 
                 <div class="page-statistics-left" style="padding-top: 0;">
                   <!-- Live Windows Schedule Status Banner -->
                   <div class="d-flex align-items-center justify-content-between p-2 mb-3 border rounded <?php echo $autoExportStatus === 'ACTIVE' ? 'bg-light border-success' : 'bg-light border-secondary'; ?>">
                     <div>
-                      <strong><i class="fa fa-calendar-check-o text-<?php echo $autoExportStatus === 'ACTIVE' ? 'success' : 'muted'; ?>"></i> Auto-Export Schedule (15th &amp; 30th):</strong>
+                      <strong><i class="fa fa-calendar-check-o text-<?php echo $autoExportStatus === 'ACTIVE' ? 'success' : 'muted'; ?>"></i> Cutoff Auto-Export Schedule</strong>
                       <?php if ($autoExportStatus === 'ACTIVE'): ?>
-                        <span class="badge badge-success ml-1"><i class="fa fa-check-circle"></i> ON / ACTIVE (15th &amp; End-of-Month at 5:00 PM)</span>
-                        <span class="small text-muted ml-2">&bull; Infirmary Server is scheduled to automatically export to <code>dtr_exports/</code></span>
+                        <span class="badge badge-success ml-1"><i class="fa fa-check-circle"></i> Both tasks enabled</span>
+                        <span class="small text-muted ml-2">Check the installed trigger times with <code>toggle_auto_export.bat status</code>.</span>
                       <?php elseif ($autoExportStatus === 'PARTIAL'): ?>
                         <span class="badge badge-warning ml-1"><i class="fa fa-exclamation-triangle"></i> PARTIALLY SCHEDULED</span>
                         <span class="small text-muted ml-2">&bull; Run <code>toggle_auto_export.bat</code> to re-synchronize both cutoff tasks.</span>
@@ -299,7 +330,7 @@
                   <div class="alert alert-light border" style="font-size: 13px; margin-bottom: 16px;">
                     <i class="fa fa-info-circle text-info"></i>
                     <strong>New Server Integration:</strong> This spare folder holds all generated <code>.dtr</code> synchronization packages. 
-                    You can share this folder on the local network (LAN) so the new server can read from it directly, or use <code>toggle_auto_export.bat</code> to manage automated exports on the 15th and 30th of every month.
+                    Use <code>toggle_auto_export.bat</code> to schedule pending-record exports at 2:00 PM on the 16th and the 1st, after overnight shifts have had time to close.
                   </div>
 
                   <?php if (!empty($spareFiles)): ?>
@@ -330,9 +361,9 @@
                                 <a href="dtr_download_exported.php?file=<?php echo urlencode($f['filename']); ?>" class="btn btn-xs btn-outline-primary" title="Download to USB">
                                   <i class="fa fa-download"></i> Download
                                 </a>
-                                <a href="dtr_import_folder.php?file=<?php echo urlencode($f['filename']); ?>" class="btn btn-xs btn-outline-success" onclick="return confirm('Import <?php echo addslashes($f['filename']); ?> into the database? Duplicates will be safely skipped.');" title="Import directly to database">
+                                <button type="submit" form="dtr-folder-import" name="file" value="<?php echo htmlspecialchars($f['filename'], ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-xs btn-outline-success" onclick="return confirm('Import this DTR file?');" title="Import directly to database">
                                   <i class="fa fa-arrow-down"></i> Import to DB
-                                </a>
+                                </button>
                               </td>
                             </tr>
                           <?php endforeach; ?>
@@ -383,25 +414,60 @@
         var mSelect = document.getElementById('selected_month');
         var mName = mSelect.options[mSelect.selectedIndex].text;
         var yVal = document.getElementById('selected_year').value;
+        var forceInclude = document.getElementById('force_include_exported').checked;
+        var onlyUnexported = document.getElementById('only_unexported').checked;
 
+        var text = '';
         if (fType === 'unexported') {
-            preview.innerHTML = 'Exporting all fresh unexported attendance logs (Pending date span: <strong><?php echo $unexportedDateRange; ?></strong>).';
+            text = 'Exporting all unexported attendance logs (Pending date span: <strong><?php echo $unexportedDateRange; ?></strong>).';
         } else if (fType === 'first_15') {
-            preview.innerHTML = 'Exporting 1st Half Cut-off (15 Days): <strong>' + mName + ' 01, ' + yVal + ' to ' + mName + ' 15, ' + yVal + '</strong>.';
+            text = 'Exporting 1st Half Cut-off (15 Days): <strong>' + mName + ' 01, ' + yVal + ' to ' + mName + ' 15, ' + yVal + '</strong>.';
         } else if (fType === 'second_15') {
-            preview.innerHTML = 'Exporting 2nd Half Cut-off (15 Days): <strong>' + mName + ' 16, ' + yVal + ' to End of ' + mName + ' ' + yVal + '</strong>.';
+            var lastDay = new Date(Number(yVal), Number(mSelect.value), 0).getDate();
+            text = 'Exporting 2nd Half Cut-off: <strong>' + mName + ' 16, ' + yVal + ' to ' + mName + ' ' + lastDay + ', ' + yVal + '</strong>.';
         } else if (fType === 'whole_month') {
-            preview.innerHTML = 'Exporting 1 Whole Month: <strong>All of ' + mName + ' ' + yVal + '</strong>.';
+            text = 'Exporting 1 Whole Month: <strong>All of ' + mName + ' ' + yVal + '</strong>.';
         } else if (fType === 'last_15_days') {
-            preview.innerHTML = 'Exporting <strong>Last 15 Days</strong> from today.';
+            text = 'Exporting <strong>Last 15 Days</strong> from today.';
         } else if (fType === 'custom') {
             var dFrom = document.getElementById('date_from').value;
             var dTo = document.getElementById('date_to').value;
-            preview.innerHTML = 'Exporting Custom Range: <strong>' + dFrom + ' to ' + dTo + '</strong>.';
+            text = 'Exporting Custom Range: <strong>' + dFrom + ' to ' + dTo + '</strong>.';
         }
+
+        if (forceInclude || (!onlyUnexported && fType !== 'unexported')) {
+            text += ' <br><span class="badge badge-success mt-1"><i class="fa fa-check"></i> Including all records in this period (even if already exported).</span>';
+        } else {
+            text += ' <br><span class="badge badge-light border text-muted mt-1"><i class="fa fa-filter"></i> Only exporting records marked unexported (is_exported = 0).</span>';
+        }
+        if (fType === 'first_15' || fType === 'second_15') {
+            text += '<br>For a final cutoff file, wait until the last overnight shift has clocked out. Late updates to an earlier cutoff are included in All Unexported Records.';
+        }
+
+        preview.innerHTML = text;
     }
 
     document.addEventListener("DOMContentLoaded", function() {
+        var onlyUnexportedCheck = document.getElementById('only_unexported');
+        var forceIncludeCheck = document.getElementById('force_include_exported');
+
+        if (forceIncludeCheck) {
+            forceIncludeCheck.addEventListener('change', function() {
+                if (this.checked && onlyUnexportedCheck) {
+                    onlyUnexportedCheck.checked = false;
+                }
+                updateDatePreview();
+            });
+        }
+        if (onlyUnexportedCheck) {
+            onlyUnexportedCheck.addEventListener('change', function() {
+                if (this.checked && forceIncludeCheck) {
+                    forceIncludeCheck.checked = false;
+                }
+                updateDatePreview();
+            });
+        }
+
         updateFilterUI();
     });
     </script>

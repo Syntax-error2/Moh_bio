@@ -11,7 +11,7 @@ try {
     ")->fetchAll(PDO::FETCH_KEY_PAIR);
 } catch (Exception $e) {}
 
-$stmt = $conn->query("SELECT p.personnel_id, p.RFTag_id, p.biometric_id, p.fingerprint_template FROM personnels p JOIN emp_status es ON es.empStat_id = p.empStat_id WHERE es.status = 'Active' AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ') AND p.fingerprint_template IS NOT NULL AND p.fingerprint_template != ''");
+$stmt = $conn->query("SELECT p.personnel_id, p.RFTag_id, p.biometric_id, p.fingerprint_template FROM personnels p LEFT JOIN emp_status es ON es.empStat_id = p.empStat_id WHERE (es.status IS NULL OR TRIM(es.status) = 'Active' OR TRIM(es.status) = '') AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ' OR p.separation_date NOT REGEXP '[0-9]{4}') AND p.fingerprint_template IS NOT NULL AND p.fingerprint_template != ''");
 
 $primaryTemplates = [];
 $secondaryTemplates = [];
@@ -82,8 +82,8 @@ $flatTemplates = array_map(function($t) {
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>MOH - Biometric DTR</title>
-    <link rel="shortcut icon" href="img/72123-mob_seal.png">
+    <title>HRMS - Biometric DTR</title>
+    <link rel="shortcut icon" href="img/97763-moh-seal.jpg">
     <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="vendor/font-awesome/css/font-awesome.min.css">
     <style>
@@ -194,8 +194,8 @@ $flatTemplates = array_map(function($t) {
     
     <div class="navbar">
         <div class="brand">
-            <img src="img/72123-mob_seal.png" alt="MOB Logo" class="logo">
-            <h4>MUNICIPALITY OF BINALBAGAN HRMS - BIOMETRIC TIME & ATTENDANCE</h4>
+            <img src="img/97763-moh-seal.jpg" alt="MOH Logo" class="logo">
+            <h4>MUNICIPALITY OF HINOBA-AN HRMS - BIOMETRIC TIME & ATTENDANCE</h4>
         </div>
         <div>
         
@@ -355,7 +355,42 @@ $flatTemplates = array_map(function($t) {
         }
         setRegisteredTemplates(registeredTemplates);
 
-        // Template array is kept static to guarantee 100% strict matching accuracy
+        // Auto-refresh templates from DB (via ETag) every 60s and whenever an unrecognized finger is scanned,
+        // so newly enrolled/imported .sql templates sync into the ZKTeco bridge RAM without refreshing Chrome.
+        var templateRefreshInFlight = false;
+        function refreshTemplatesFromServer(onUpdatedCallback) {
+            if (templateRefreshInFlight) return;
+            templateRefreshInFlight = true;
+            $.ajax({
+                url: 'fetch_biometric_templates.php',
+                type: 'GET',
+                ifModified: true,
+                dataType: 'json',
+                timeout: 10000,
+                success: function(data, textStatus) {
+                    if (textStatus !== 'notmodified' && Array.isArray(data) && data.length > 0) {
+                        var newJoined = data.map(function(t) { return t.fingerprint_template; }).join('|');
+                        if (newJoined !== joinedTemplates) {
+                            setRegisteredTemplates(data);
+                            syncTemplatesToBridge();
+                            console.debug('Hot-reloaded ' + data.length + ' biometric templates from DB into bridge RAM.');
+                            if (typeof onUpdatedCallback === 'function') {
+                                onUpdatedCallback(true);
+                                return;
+                            }
+                        }
+                    }
+                    if (typeof onUpdatedCallback === 'function') onUpdatedCallback(false);
+                },
+                error: function() {
+                    if (typeof onUpdatedCallback === 'function') onUpdatedCallback(false);
+                },
+                complete: function() {
+                    templateRefreshInFlight = false;
+                }
+            });
+        }
+        setInterval(refreshTemplatesFromServer, 60000);
 
         function updateUI(status, type, empName = '', imgSrc = '', logType = '') {
             $('#statusMsg').html(status);
@@ -459,15 +494,23 @@ $flatTemplates = array_map(function($t) {
                 success: function (data) {
                     capturePollFailures = 0;
                     try {
-                        var res = JSON.parse(data);
+                        var res = typeof data === 'string' ? JSON.parse(data) : data;
                         if (res.ret == 0 && res.template) {
                             continuePolling = false;
                             // Instant zero-latency native 1:N match (< 3ms) directly from bridge RAM!
-                            if (res.match_index !== undefined && res.match_index >= 0 && registeredTemplates[res.match_index]) {
+                            var matchScore = parseInt(res.score, 10);
+                            if (res.match_index !== undefined && res.match_index >= 0 && registeredTemplates[res.match_index] && (isNaN(matchScore) || matchScore >= 65)) {
                                 console.debug('Instant native match in RAM (Match Index: ' + res.match_index + ', Score: ' + res.score + ')');
                                 var target = registeredTemplates[res.match_index];
                                 var targetId = target.biometric_id ? target.biometric_id : (target.RFTag_id ? target.RFTag_id : target.personnel_id);
                                 logAttendanceToDatabase(targetId, target);
+                            } else if (res.match_index !== undefined && res.match_index >= 0 && !isNaN(matchScore) && matchScore < 65) {
+                                console.warn('Rejected low-confidence RAM match (Score: ' + matchScore + ')');
+                                updateUI("<i class='fa fa-exclamation-triangle'></i> Please scan finger clearly again.", "error");
+                                setTimeout(function() {
+                                    updateUI("<i class='fa fa-crosshairs' style='color: #10b981; animation: pulse-opacity 2s infinite;'></i> READY TO SCAN...", "info");
+                                    startCapture();
+                                }, 1200);
                             } else {
                                 // Fallback to chunked VerifyMulti if not in RAM cache or unrecognized
                                 verifyFingerprint(res.template);
@@ -503,8 +546,27 @@ $flatTemplates = array_map(function($t) {
             var chunkIndex = 0;
             var totalChunks = precomputedChunks.length;
 
+            var hasRetriedFreshSync = false;
             function verifyChunk() {
                 if (chunkIndex >= totalChunks) {
+                    if (!hasRetriedFreshSync) {
+                        hasRetriedFreshSync = true;
+                        refreshTemplatesFromServer(function(updated) {
+                            if (updated) {
+                                chunkIndex = 0;
+                                totalChunks = precomputedChunks.length;
+                                verifyChunk();
+                                return;
+                            }
+                            console.debug('Fingerprint verification failed after ' + Math.round(performance.now() - verificationStarted) + ' ms');
+                            updateUI("<i class='fa fa-times'></i> Unrecognized Fingerprint.", "error");
+                            setTimeout(function() {
+                                updateUI("<i class='fa fa-crosshairs' style='color: #10b981; animation: pulse-opacity 2s infinite;'></i> READY TO SCAN...", "info");
+                                startCapture();
+                            }, 1200);
+                        });
+                        return;
+                    }
                     console.debug('Fingerprint verification failed after ' + Math.round(performance.now() - verificationStarted) + ' ms');
                     updateUI("<i class='fa fa-times'></i> Unrecognized Fingerprint.", "error");
                     setTimeout(function() {
@@ -526,8 +588,9 @@ $flatTemplates = array_map(function($t) {
                     success: function (data) {
                         try {
                             var res = typeof data === 'string' ? JSON.parse(data) : data;
-                            // Strict matching: verify match_index is within this exact chunk
-                            if (res.ret == 0 && res.match_index >= 0 && templatesChunk[res.match_index]) {
+                            // Strict matching: verify match_index is within this exact chunk and score meets 1:N threshold
+                            var chunkScore = parseInt(res.score, 10);
+                            if (res.ret == 0 && res.match_index >= 0 && templatesChunk[res.match_index] && (isNaN(chunkScore) || chunkScore >= 65)) {
                                 console.debug('Strict verification matched in ' + Math.round(performance.now() - verificationStarted) + ' ms (Score: ' + res.score + ')');
                                 var target = templatesChunk[res.match_index]; 
                                 var targetId = target.biometric_id ? target.biometric_id : (target.RFTag_id ? target.RFTag_id : target.personnel_id);
@@ -579,7 +642,7 @@ $flatTemplates = array_map(function($t) {
                     console.debug('DTR logging took ' + Math.round(performance.now() - loggingStarted) + ' ms');
                     var restartDelay = 1000;
                     try {
-                        var response = JSON.parse(responseStr);
+                        var response = typeof responseStr === 'string' ? JSON.parse(responseStr) : responseStr;
                         
                         if (response.status === 'success') {
                             updateUI("<i class='fa fa-check'></i> Logged successfully!", "success");

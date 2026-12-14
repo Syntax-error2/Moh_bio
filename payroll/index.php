@@ -1,54 +1,67 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
   <?php
-  
   include('dbcon.php');
   include('header.php');
-  
   ?>
-  
-  <body>
-    <div class="page login-page">
-      <div class="container">
-        <div class="form-outer text-center d-flex align-items-center">
-          <div class="form-inner">
-            <div class="logo text-uppercase"><span>MUNICIPALITY OF</span> <strong class="text-primary">BINALBAGAN</strong></div>
-            <p><strong>HUMAN RESOURCE MANAGEMENT SYSTEM - PAYROLL</strong> 0.01
-            
-           
-            </p>
-            <form method="POST" action="login.php" class="text-left form-validate">
-              <div class="form-group-material">
-                <input id="login-username" type="text" name="username" required data-msg="Please enter your username" class="input-material">
-                <label for="login-username" class="label-material">Username</label>
-              </div>
-              <div class="form-group-material">
-                <input id="login-password" type="password" name="password" required data-msg="Please enter your password" class="input-material">
-                <label for="login-password" class="label-material">Password</label>
-              </div>
-              
-              <div class="form-group text-center">
-                <button id="login" class="btn btn-primary btn-block">Login</button>
-              </div>
-              
-            </form>
-            <!--
-            <a data-toggle="modal" data-target="#fua" href="#" class="forgot-pass">Forgot login data?</a><small>Account Setup? Click</small> <a href="sign_up_one.php" class="signup"><strong>here</strong></a>.
-            -->
+  <link rel="stylesheet" href="../css/auth-modern.css?v=3" />
+
+  <body class="auth-modern-body">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-card-body">
+          <div class="auth-seals">
+            <img src="../img/moh seal.jpg" class="seal-main" alt="Municipality of Hinoba-an Seal">
+            <img src="../img/one-hinoba-an.png" class="seal-secondary" alt="One Hinoba-an">
           </div>
-          <div class="copyrights text-center">
-            <p><!--Design by <a href="https://bootstrapious.com" class="external">Bootstrapious</a> &middot; -->Developed by <a href="https://emiliomagtolis.com/" class="external">Emilio B. Magtolis Jr.</a></p>
-            <!-- Please do not remove the backlink to us unless you support further theme's development at https://bootstrapious.com/donate. It is part of the license conditions. Thank you for understanding :)-->
+
+          <div class="auth-header">
+            <div class="auth-eyebrow">Municipality of</div>
+            <h1 class="auth-title">HINOBA-AN</h1>
+            <p class="auth-subtitle">HRMS Payroll Module</p>
           </div>
+
+          <form method="POST" action="login.php" class="form-validate">
+            <div class="auth-field">
+              <label for="login-username">Username</label>
+              <div class="auth-input-box">
+                <i class="fa fa-user auth-input-icon" aria-hidden="true"></i>
+                <input id="login-username" type="text" name="username" placeholder="Enter your username" required data-msg="Please enter your username" autocomplete="username">
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <label for="login-password">Password</label>
+              <div class="auth-input-box">
+                <i class="fa fa-lock auth-input-icon" aria-hidden="true"></i>
+                <input id="login-password" type="password" name="password" placeholder="Enter your password" required data-msg="Please enter your password" autocomplete="current-password">
+                <button type="button" class="auth-eye-btn" aria-label="Show password" onclick="var i=document.getElementById('login-password'),ic=this.querySelector('i');if(i.type==='password'){i.type='text';ic.className='fa fa-eye-slash';}else{i.type='password';ic.className='fa fa-eye';}">
+                  <i class="fa fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="auth-actions">
+              <a href="../index.php" class="auth-btn auth-btn-muted">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                HRIS Login
+              </a>
+              <button id="login" type="submit" class="auth-btn auth-btn-primary">
+                <i class="fa fa-sign-in" aria-hidden="true"></i>
+                Login
+              </button>
+            </div>
+          </form>
         </div>
       </div>
+
+      <div class="auth-copyright">
+        Developed by <a href="https://www.facebook.com/people/Aqura-Information-Technology-Solutions/61592685632481/" class="external" target="_blank" rel="noopener">Aqura Information Technology Solutions</a>
+      </div>
     </div>
- 
- 
-    <?php include('forgotUserAccount_modal.php'); ?>
-    
+
+    <?php include('../forgotUserAccount_modal.php'); ?>
     <?php include('scripts_files.php'); ?>
-    
   </body>
 </html>

@@ -13,7 +13,7 @@
                         
                         <div class="modal-body">
                         
-                        <script src="js/jquery-latest.js"></script>
+                        <!-- jQuery is already loaded by the parent page -->
                         
                         <div class="col-lg-12">
                                 <div class="row">

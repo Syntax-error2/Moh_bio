@@ -315,7 +315,7 @@
                       <td>
                       <?php
                       if($printDA_row['age']==0){ ?>
-                        <a href="edit_completePersonnelData.php?dept=<?php echo $printDA_row['do_id']; ?>&personnel_id=<?php echo $printDA_row['personnel_id']; ?>" class="btn btn-warning btn-sm" style="color: white;">Set Up Date of Birth</a>
+                        <a href="../edit_completePersonnelData.php?dept=<?php echo $printDA_row['do_id']; ?>&personnel_id=<?php echo $printDA_row['personnel_id']; ?>" class="btn btn-warning btn-sm" style="color: white;">Set Up Date of Birth</a>
                       <?php }else{ echo $printDA_row['age']; } ?>
                       
                       </td>
@@ -339,7 +339,7 @@
           </div>
         </div>
         
-        <?php include('add_client_comp_modal.php'); ?>
+        <?php include('../add_client_comp_modal.php'); ?>
                   
       </section>
       

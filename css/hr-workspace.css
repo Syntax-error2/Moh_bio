@@ -1,0 +1,123 @@
+/* Admin overview and personnel screens */
+.hr-dashboard h1, .hr-dashboard h2, .hr-directory .page-title-block h2,
+.hr-profile section > .container-fluid > .row > .col-lg-8 h2,
+.activity-calendar .calendar-title-block h2 {
+    color: #26323d;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+}
+.hr-dashboard h1 { margin: 10px 0 16px; }
+.overview-grid, .office-picker {
+    background: white;
+    border: 1px solid #dce2e7;
+}
+.overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }
+.overview-group { padding: 18px; border-right: 1px solid #e1e5e9; }
+.overview-group:last-child { border: 0; }
+.overview-title, .department-tools, .hr-directory #updates-header a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+}
+.overview-title { padding-bottom: 10px; border-bottom: 1px solid #e1e5e9; }
+.overview-content .employee-total { font-size: 2rem; margin: 8px 0; }
+.overview-content > div:not(.modal) > .d-flex { gap: 8px; }
+.overview-content > div > div > span a:hover { text-decoration: underline !important; }
+.department-tools { margin: 28px 0 14px; flex-wrap: wrap; }
+.department-tools input { width: min(100%, 330px); font-size: .9rem; }
+.department-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+.office-record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #d6dde3;
+    border-radius: 6px;
+    padding: 16px 18px 0;
+    overflow-wrap: anywhere;
+}
+.office-record[hidden] { display: none; }
+.office-record .office-name {
+    align-self: center;
+    color: #176936;
+    font-weight: 700;
+    line-height: 1.4;
+}
+.office-record .dropdown { grid-area: 1 / 2; }
+.office-record button { width: 36px; height: 36px; }
+.office-record button:hover, .office-record button:focus { background: #edf2f4; }
+.office-record .dropdown-menu { min-width: 0; max-width: calc(100vw - 72px); }
+.office-record .dropdown-item { white-space: normal; }
+.office-head { grid-column: 1/-1; font-size: .91rem; padding-bottom: 4px; }
+.office-caption, .office-counts dt { display: block; color: #53616e; font-weight: 500; font-size: .79rem; }
+.office-counts {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #e1e6ea;
+    margin: 0;
+    padding: 12px 0;
+    font-variant-numeric: tabular-nums;
+}
+.office-counts dd { font-weight: 700; font-size: 1.15rem; margin: 0; }
+.office-counts div:first-child dd { color: #176936; }
+#office-empty { grid-column: 1/-1; padding: 16px 0; margin: 0; }
+.hr-directory section:first-of-type, .hr-reference section:first-of-type { margin-bottom: 0; }
+.hr-directory section + section, .hr-reference section + section { margin-top: 14px; }
+.hr-directory .office-picker { padding: 15px; border-bottom: 0; }
+.hr-directory .office-picker form { display: grid; grid-template-columns: auto minmax(0, 480px); gap: 12px; justify-content: start; }
+.hr-directory .office-picker select, .hr-directory .office-picker .select2 { width: 100%; min-width: 0; }
+.hr-directory .select2-selection--single { height: 38px; border-color: #bcc5cf; }
+.hr-directory .select2-selection--single :is(.select2-selection__rendered,.select2-selection__arrow) { line-height: 36px; height: 36px; }
+.hr-directory #updates-header a { color: #26323d; font-size: 1rem; }
+.hr-directory .personnel-table :is(td,th) { vertical-align: middle; }
+.hr-directory .personnel-table td:last-child { white-space: nowrap; }
+.hr-directory .personnel-cell { gap: 12px; }
+.hr-directory .personnel-avatar { width: 44px; height: 44px; object-fit: cover; border: 1px solid #dee2e6; max-width: none; }
+.hr-directory .personnel-meta { display: flex; flex-direction: column; min-width: 145px; }
+.hr-directory .personnel-name { order: -1; font-weight: 700; font-size: .94rem; color: #25313d; }
+.hr-directory .personnel-code-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #55626f; margin-top: 4px; font-size: .82rem; }
+.hr-directory .shift-chip { font-size: .88rem; color: #334155; }
+.hr-directory .personnel-table .btn-light { color: #26323d; }
+.hr-profile .profile-tools { margin-bottom: 14px; }
+.hr-profile .personnel-top-panel { border-radius: 3px; box-shadow: none; }
+.hr-profile .personnel-top-badge { border-radius: 3px; }
+.hr-profile .card.h-100 { box-shadow: none; border: 1px solid #dee2e6 !important; }
+.hr-profile .card-title { font-weight: 700; }
+:is(.hr-directory,.hr-reference,.activity-calendar) #new-updates { box-shadow: none; border: 1px solid #dce2e7; }
+:is(.hr-directory,.hr-reference,.activity-calendar) .dataTables_wrapper { margin-bottom: 12px; font-size: .9rem; }
+:is(.hr-directory,.hr-reference,.activity-calendar) table.display tbody td { border-width: 0 0 1px; padding: 10px; }
+:is(.hr-directory,.hr-reference,.activity-calendar) table.display tbody tr:nth-child(even) { background-color: #f8f9fa; }
+.activity-calendar .calendar-year { gap: 8px; }
+.activity-calendar .calendar-title-block, .activity-calendar .text-right > .btn { margin-bottom: 16px; }
+.calendar-month-nav { display: grid; grid-template-columns: repeat(12, 1fr); background: white; border: 1px solid #dce2e7; }
+.calendar-month-nav .month-link { color: #354552; padding: 10px 0; text-align: center; font-size: .9rem; }
+.calendar-month-nav .month-link:hover { background: #e8edf1; }
+.calendar-month-nav .month-link[aria-current] { background: #33b35a; color: #102215; font-weight: 700; }
+@media(max-width: 1100px) {
+    .overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .overview-group { border-bottom: 1px solid #dee2e6; }
+}
+@media(max-width: 767px) {
+    .hr-directory .office-picker form { grid-template-columns: minmax(0,1fr); gap: 6px; }
+    .calendar-month-nav { grid-template-columns: repeat(6,1fr); }
+    .activity-calendar .calendar-year select { width: auto; }
+    :is(.hr-reference,.hr-directory,.activity-calendar,.hr-profile) section > .container-fluid > .row > .text-right {
+        text-align: left !important;
+        margin-top: 10px;
+    }
+}
+@media(max-width: 575px) {
+    .overview-grid { grid-template-columns: 1fr; }
+    .overview-group { border-right: 0; }
+    .hr-directory .personnel-avatar { width: 36px; height: 36px; }
+}

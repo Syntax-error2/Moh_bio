@@ -42,11 +42,11 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-attendance">
     
     <?php include('navbar_header.php');
     
-    if($session_access==='Administrator'){ ?>
+    if (in_array($session_access, ['Admin', 'Administrator'], true)) { ?>
     
         <!-- Breadcrumb-->
       <div class="breadcrumb-holder">
@@ -76,44 +76,36 @@
               <div id="new-updates" class="card updates recent-updated">
                 <div id="updates-header" class="card-header d-flex justify-content-between align-items-center">
                   
-                  <form method="POST">
-                  <table>
-                  <tr>
-                  
-                  <td style="border: none; background-color: white;">
-                  <h4>LIST OF LOG VALIDATION</h4>
-                  </td>
-                  
-                  <td style="border: none; background-color: white;">
+                  <form method="POST" class="record-filters">
+                  <h4>Log validation</h4>
+
+                  <label class="log-date">Log date
                   <select name="reportDate" class="form-control">
                   <option><?php echo $filterDate; ?></option>
-                   
+
                   <?php
                   $currentDate="";
                   $opt_query = $conn->query("SELECT DISTINCT logDate FROM personnel_logs WHERE remarks='Inserted' OR remarks='Updated' OR remarks='' ORDER BY logDate DESC");
-                  while ($opt_row = $opt_query->fetch()) 
-                  { 
+                  while ($opt_row = $opt_query->fetch())
+                  {
                     if($filterDate==$opt_row['logDate']){
-                        
+
                     }else{ ?>
-                    
+
                     <option><?php echo $opt_row['logDate']; ?></option>
-                    
+
                     <?php
-                    
+
                     $currentDate=$opt_row['logDate'];
-                    
+
                     } } ?>
                   </select>
-                  </td>
-                  
-                  <td style="border: none; background-color: white;">
-                  <button name="filterDate" class="btn btn-primary" title="Filter Date"><i class="fa fa-filter"></i></button>
-                  <button name="print_daily_LV" class="btn btn-info" style="color: white;" title="Print daily log validation list..."><i class="fa fa-print"></i></button>
-                  </td>
-                  </tr>
-                  </table>
-                  </form>
+                  </label>
+                  <div class="filter-actions">
+                    <button name="filterDate" class="btn btn-primary" title="Filter Date"><i class="fa fa-filter"></i> Apply</button>
+                    <button name="print_daily_LV" class="btn btn-info" title="Print daily log validation list..."><i class="fa fa-print"></i> Print logs</button>
+                  </div>
+                </form>
                   
                   <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxContacts" aria-expanded="true" aria-controls="updates-boxContacts"><i class="fa fa-angle-down"></i></a>
                 </div>

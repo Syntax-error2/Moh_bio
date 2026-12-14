@@ -291,7 +291,7 @@
           </div>
         </div>
         
-        <?php include('add_client_comp_modal.php'); ?>
+        <?php include('../add_client_comp_modal.php'); ?>
                   
       </section>
       

@@ -14,6 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $access = $_POST['access']; // Admin or Staff
     $password = $_POST['password'];
     
+    $taken = $conn->prepare('SELECT 1 FROM ess_accounts WHERE username=?');
+    $taken->execute([$username]);
+    if ($taken->fetchColumn()) die('Username already in use');
     // Modules
     if ($access === 'Admin') {
         $module_access = 'hris,payroll';
@@ -37,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             
             // Password Hashing (using legacy method present in account_signup.php - custom salt)
             $salt = "a1Bz20ydqelm8m1wql";
-            $hashed_password = $salt . md5($password);
+            $hashed_password = password_hash($password,PASSWORD_DEFAULT);
             
             $stmt->execute([
                 'school_id' => $school_id,
@@ -58,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // UPDATE EXISTING USER
             if (!empty($password)) {
                 $salt = "a1Bz20ydqelm8m1wql";
-                $hashed_password = $salt . md5($password);
+                $hashed_password = password_hash($password,PASSWORD_DEFAULT);
                 $query = "UPDATE useraccount SET fname=:fname, lname=:lname, username=:username, password=:password, access=:access, module_access=:module_access WHERE user_id=:user_id";
                 $stmt = $conn->prepare($query);
                 $stmt->execute([

@@ -1,25 +1,5 @@
 <?php
-
-date_default_timezone_set('Asia/Manila');
-
-$host = '127.0.0.1';
-$db   = 'moh_bio';
-$user = 'root';
-$pass = '';
-$charset = 'utf8mb4';
-
-$options = [
-    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
-];
-
-$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
-try {
-     $conn = new PDO($dsn, $user, $pass, $options);
-} catch (PDOException $e) {
-     throw new PDOException($e->getMessage(), (int)$e->getCode());
-}
+require __DIR__ . '/ess/connection.php';
 
 if (!defined('FAST_DB_INIT')) {
     try {

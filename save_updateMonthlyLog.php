@@ -1,6 +1,6 @@
-
 <?php include('session.php'); ?>
 <?php require_once('official_duty.php'); ?>
+<?php require_once __DIR__ . '/dtr_day_status.php'; ?>
  
 <?php 
 
@@ -13,6 +13,7 @@
         exit('Invalid log date.');
     }
     $shift_id=$_POST['shift_id'];
+    $dept_id = (int)($_GET['dept'] ?? 0);
     
     $studData_query = $conn->prepare('SELECT * FROM personnels WHERE personnel_id = :personnel_id');
     $studData_query->execute(['personnel_id' => $_GET['personnel_id']]);
@@ -23,119 +24,78 @@
     }
     $RFTag_id = !empty($sd_row['RFTag_id']) ? $sd_row['RFTag_id'] : $sd_row['biometric_id'];
     $legacyLogDate = $parsedLogDate->format('m/d/Y');
-    
-    $am_in_lq=$_GET['am_in_lq'];
+    $legacyLogDateShort = $parsedLogDate->format('n/j/Y');
 
-    if (!isset($_POST['am_in_late'])){ $late_status1="off"; }else{ $late_status1="on"; }
-    
-    $am_in_hr=$_POST['am_in_hr'];
-    $am_in_min=$_POST['am_in_min'];
-    $am_in_ampm=$_POST['am_in_ampm'];
-    
-    $am_IN=$am_in_hr.":".$am_in_min." ".$am_in_ampm;
-    
-    if($am_in_hr=='-' OR $am_in_min=='-' OR $am_in_ampm=='-'){
-        $am_in_stat="No Log";
-        if($am_in_lq=="Update"){
-            $conn->query("DELETE FROM personnel_logs WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='AM IN'");
-            $am_in_stat="Deleted";
+    // Preserve the dated biometric OUT used to identify work that ended the next morning.
+    $editableFlow = "RFTag_id = ? AND logDate IN (?, ?, ?) AND logFlow = ? AND COALESCE(remarks, '') <> ?";
+    $delFlowStmt = $conn->prepare("DELETE FROM personnel_logs WHERE $editableFlow");
+    $chkFlowStmt = $conn->prepare("SELECT log_id FROM personnel_logs WHERE $editableFlow LIMIT 1");
+    $updFlowStmt = $conn->prepare("UPDATE personnel_logs SET do_id = ?, shift_id = ?, logTime = ?, logTime_sec = ?, late_status = ?, remarks = 'Updated', is_exported = 0, exported_at = NULL WHERE $editableFlow");
+    $insFlowStmt = $conn->prepare("INSERT INTO personnel_logs (RFTag_id, img, captured_img, lname, fname, mname, suffix, do_id, shift_id, logDate, logTime, logTime_sec, logFlow, late_status, remarks) VALUES (?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Inserted')");
+
+    $saveFlowSlot = static function (string $flow, string $hr, string $min, string $ampm, string $lateStatus) use (
+        $delFlowStmt, $chkFlowStmt, $updFlowStmt, $insFlowStmt,
+        $RFTag_id, $logDate, $legacyLogDate, $legacyLogDateShort, $dept_id, $shift_id, $sd_row
+    ): string {
+        $hr = trim($hr);
+        $min = trim($min);
+        $ampm = strtoupper(trim($ampm));
+        $timeStr = $hr . ':' . $min . ' ' . $ampm;
+        $flowParams = [$RFTag_id, $logDate, $legacyLogDate, $legacyLogDateShort, $flow, DTR_OVERNIGHT_OUT_REMARK];
+
+        if ($hr === '-' || $hr === '' || $hr === '00' || $min === '-' || $min === '' || $ampm === '-' || $ampm === '' || !dtrIsValidPunchTime($timeStr)) {
+            $delFlowStmt->execute($flowParams);
+            return ($delFlowStmt->rowCount() > 0) ? 'Deleted' : 'No Log';
         }
-    }else{
-        $am_in_stat="Updated";
-        $am_in_sec = strtotime($am_IN) - strtotime("today");
-        
-        if($am_in_lq=="Update"){
-            $conn->query("UPDATE personnel_logs SET do_id='$_GET[dept]', shift_id='$shift_id', logTime='$am_IN', logTime_sec='$am_in_sec', late_status='$late_status1', remarks='Updated' WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='AM IN'");
-        }else{
-            $conn->query("INSERT INTO personnel_logs (RFTag_id, img, captured_img, lname, fname, mname, suffix, do_id, shift_id, logDate, logTime, logTime_sec, logFlow, late_status, remarks) VALUES ('$RFTag_id', '$sd_row[img]', '', '$sd_row[lname]', '$sd_row[fname]', '$sd_row[mname]', '$sd_row[suffix]', '$_GET[dept]', '$shift_id', '$logDate', '$am_IN', '$am_in_sec', 'AM IN', '$late_status1', 'Inserted')");    
+
+        $parsedTs = strtotime($timeStr);
+        $formattedTime = date('h:i A', $parsedTs);
+        $timeSec = $parsedTs - strtotime('today');
+
+        $chkFlowStmt->execute($flowParams);
+        if ($chkFlowStmt->fetchColumn()) {
+            $updFlowStmt->execute(array_merge([$dept_id, $shift_id, $formattedTime, $timeSec, $lateStatus], $flowParams));
+        } else {
+            $insFlowStmt->execute([
+                $RFTag_id,
+                (string)($sd_row['img'] ?? ''),
+                (string)($sd_row['lname'] ?? ''),
+                (string)($sd_row['fname'] ?? ''),
+                (string)($sd_row['mname'] ?? ''),
+                (string)($sd_row['suffix'] ?? ''),
+                $dept_id,
+                $shift_id,
+                $logDate,
+                $formattedTime,
+                $timeSec,
+                $flow,
+                $lateStatus
+            ]);
         }
-    }
-    
-    
-    
-    $am_out_lq=$_GET['am_out_lq'];
-    
-    if (!isset($_POST['am_out_undertime'])){ $late_status2="off"; }else{ $late_status2="on"; }
- 
-    $am_out_hr=$_POST['am_out_hr'];
-    $am_out_min=$_POST['am_out_min'];
-    $am_out_ampm=$_POST['am_out_ampm'];
-    $am_OUT=$am_out_hr.":".$am_out_min." ".$am_out_ampm;
-    
-    if($am_out_hr=='-' OR $am_out_min=='-' OR $am_out_ampm=='-'){
-        $am_out_stat="No Log";
-        if($am_out_lq=="Update"){
-            $conn->query("DELETE FROM personnel_logs WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='AM OUT'");
-            $am_out_stat="Deleted";
+        return 'Updated';
+    };
+
+    try {
+        $conn->beginTransaction();
+        $late_status1 = !isset($_POST['am_in_late']) ? 'off' : 'on';
+        $am_in_stat = $saveFlowSlot('AM IN', (string)($_POST['am_in_hr'] ?? '-'), (string)($_POST['am_in_min'] ?? '-'), (string)($_POST['am_in_ampm'] ?? '-'), $late_status1);
+
+        $late_status2 = !isset($_POST['am_out_undertime']) ? 'off' : 'on';
+        $am_out_stat = $saveFlowSlot('AM OUT', (string)($_POST['am_out_hr'] ?? '-'), (string)($_POST['am_out_min'] ?? '-'), (string)($_POST['am_out_ampm'] ?? '-'), $late_status2);
+
+        $late_status3 = !isset($_POST['pm_in_late']) ? 'off' : 'on';
+        $pm_in_stat = $saveFlowSlot('PM IN', (string)($_POST['pm_in_hr'] ?? '-'), (string)($_POST['pm_in_min'] ?? '-'), (string)($_POST['pm_in_ampm'] ?? '-'), $late_status3);
+
+        $late_status4 = !isset($_POST['pm_out_undertime']) ? 'off' : 'on';
+        $pm_out_stat = $saveFlowSlot('PM OUT', (string)($_POST['pm_out_hr'] ?? '-'), (string)($_POST['pm_out_min'] ?? '-'), (string)($_POST['pm_out_ampm'] ?? '-'), $late_status4);
+        $conn->commit();
+    } catch (PDOException $error) {
+        if ($conn->inTransaction()) {
+            $conn->rollBack();
         }
-    }else{
-        $am_out_stat="Updated";
-        $am_out_sec = strtotime($am_OUT) - strtotime("today");
-        
-        if($am_out_lq=="Update"){
-            $conn->query("UPDATE personnel_logs SET do_id='$_GET[dept]', shift_id='$shift_id', logTime='$am_OUT', logTime_sec='$am_out_sec', late_status='$late_status2', remarks='Updated' WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='AM OUT'");
-        }else{
-            $conn->query("INSERT INTO personnel_logs (RFTag_id, img, captured_img, lname, fname, mname, suffix, do_id, shift_id, logDate, logTime, logTime_sec, logFlow, late_status, remarks) VALUES ('$RFTag_id', '$sd_row[img]', '', '$sd_row[lname]', '$sd_row[fname]', '$sd_row[mname]', '$sd_row[suffix]', '$_GET[dept]', '$shift_id', '$logDate', '$am_OUT', '$am_out_sec', 'AM OUT', '$late_status2', 'Inserted')");    
-        }
-    }
-        
-    
-    
-    
-    
-    $pm_in_lq=$_GET['pm_in_lq'];
-    
-    if (!isset($_POST['pm_in_late'])){ $late_status3="off"; }else{ $late_status3="on"; }
-    
-    $pm_in_hr=$_POST['pm_in_hr'];
-    $pm_in_min=$_POST['pm_in_min'];
-    $pm_in_ampm=$_POST['pm_in_ampm'];
-    $pm_IN=$pm_in_hr.":".$pm_in_min." ".$pm_in_ampm;
-    
-    if($pm_in_hr=='-' OR $pm_in_min=='-' OR $pm_in_ampm=='-'){
-        $pm_in_stat="No Log";
-        if($pm_in_lq=="Update"){
-            $conn->query("DELETE FROM personnel_logs WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='PM IN'");
-            $pm_in_stat="Deleted";
-        }
-    }else{
-        $pm_in_stat="Updated";
-        $pm_in_sec = strtotime($pm_IN) - strtotime("today");
-        
-        if($pm_in_lq=="Update"){
-            $conn->query("UPDATE personnel_logs SET do_id='$_GET[dept]', shift_id='$shift_id', logTime='$pm_IN', logTime_sec='$pm_in_sec', late_status='$late_status3', remarks='Updated' WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='PM IN'");
-        }else{
-            $conn->query("INSERT INTO personnel_logs (RFTag_id, img, captured_img, lname, fname, mname, suffix, do_id, shift_id, logDate, logTime, logTime_sec, logFlow, late_status, remarks) VALUES ('$RFTag_id', '$sd_row[img]', '', '$sd_row[lname]', '$sd_row[fname]', '$sd_row[mname]', '$sd_row[suffix]', '$_GET[dept]', '$shift_id', '$logDate', '$pm_IN', '$pm_in_sec', 'PM IN', '$late_status3', 'Inserted')");    
-        }
-    }
-    
-    
-    
-    
-    $pm_out_lq=$_GET['pm_out_lq'];
- 
-    if (!isset($_POST['pm_out_undertime'])){ $late_status4="off"; }else{ $late_status4="on"; }
-    
-    $pm_out_hr=$_POST['pm_out_hr'];
-    $pm_out_min=$_POST['pm_out_min'];
-    $pm_out_ampm=$_POST['pm_out_ampm'];
-    $pm_OUT=$pm_out_hr.":".$pm_out_min." ".$pm_out_ampm;
-    
-    if($pm_out_hr=='-' OR $pm_out_min=='-' OR $pm_out_ampm=='-'){
-        $pm_out_stat="No Log";
-        if($pm_out_lq=="Update"){
-            $conn->query("DELETE FROM personnel_logs WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='PM OUT'");
-            $pm_out_stat="Deleted";
-        }
-    }else{
-        $pm_out_stat="Updated";
-        $pm_out_sec = strtotime($pm_OUT) - strtotime("today");
-        
-        if($pm_out_lq=="Update"){
-            $conn->query("UPDATE personnel_logs SET do_id='$_GET[dept]', shift_id='$shift_id', logTime='$pm_OUT', logTime_sec='$pm_out_sec', late_status='$late_status4', remarks='Updated' WHERE RFTag_id='$RFTag_id' AND logDate IN ('$logDate', '$legacyLogDate') AND logFlow='PM OUT'");
-        }else{
-            $conn->query("INSERT INTO personnel_logs (RFTag_id, img, captured_img, lname, fname, mname, suffix, do_id, shift_id, logDate, logTime, logTime_sec, logFlow, late_status, remarks) VALUES ('$RFTag_id', '$sd_row[img]', '', '$sd_row[lname]', '$sd_row[fname]', '$sd_row[mname]', '$sd_row[suffix]', '$_GET[dept]', '$shift_id', '$logDate', '$pm_OUT', '$pm_out_sec', 'PM OUT', '$late_status4', 'Inserted')");    
-        }
+        error_log('Daily DTR correction failed: ' . $error->getMessage());
+        http_response_code(500);
+        exit('The daily DTR correction could not be saved.');
     }
     
     
@@ -257,7 +217,7 @@
     }
     
     // IF Leave Type, deduct from balances (or record non-cumulative special leaves with pay)
-    $leave_types = ['VACATION LEAVE', 'SICK LEAVE', 'MATERNITY LEAVE (RA 8282)', 'PATERNITY LEAVE (RA 8187)', 'PARENTAL LEAVE for SOLO PARENTS (RA 8972)', 'Mandatory/Forced Leave', 'Forced Leave', 'Force Leave', 'WELLNESS LEAVE', 'Wellness Leave', 'EMERGENCY LEAVE', 'Emergency Leave', 'TERMINAL LEAVE', 'Terminal Leave'];
+    $leave_types = ['VACATION LEAVE', 'SICK LEAVE', 'MATERNITY LEAVE (RA 8282)', 'PATERNITY LEAVE (RA 8187)', 'PARENTAL LEAVE for SOLO PARENTS (RA 8972)', 'Mandatory/Forced Leave', 'Forced Leave', 'Force Leave', 'WELLNESS LEAVE', 'Wellness Leave', 'STUDY LEAVE', 'Study Leave', 'EMERGENCY LEAVE', 'Emergency Leave', 'TERMINAL LEAVE', 'Terminal Leave'];
     $leave_type_desc = isset($_POST['purpose_title']) ? $_POST['purpose_title'] : '';
     $is_special_leave = isNonDeductibleSpecialLeave($remarks, $leave_type_desc);
     
@@ -279,7 +239,7 @@
         $curr_vl = (float)$sd_row['vl_balance'];
         $curr_sl = (float)$sd_row['sl_balance'];
         
-        if ($is_special_leave) {
+        if ($is_special_leave && !$is_forced_leave) {
             // Special non-cumulative leaves (Wellness, Maternity, Paternity, Solo Parent, Rehab, Emergency)
             // have no deduction from balances (wala buhin sa balance)
             $vl_deduct = 0;
@@ -363,6 +323,7 @@
         
         $log = $conn->prepare("INSERT INTO leave_credit_logs (personnel_id, log_type, period, particulars, vl_amount, sl_amount, vl_w_pay, sl_w_pay, vl_wout_pay, sl_wout_pay, remarks) VALUES (?, 'Leave Application', ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         $log->execute([$personnel_id, $period_str, $particulars, -$vl_deduct, -$sl_deduct, $vl_w_pay, $sl_w_pay, $vl_wout_pay, $sl_wout_pay, $logRemarks]);
+        recalculatePersonnelLeaveBalances($conn, (int)$personnel_id);
     }
     
     if (isset($_POST['add_to'])) {

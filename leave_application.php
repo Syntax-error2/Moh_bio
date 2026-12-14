@@ -16,7 +16,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-requests">
 
     <?php include('navbar_header.php'); ?>
     
@@ -26,16 +26,16 @@
     $dept_id = $_GET['dept'] ?? '';
     
     $staff_query = $conn->prepare("SELECT * FROM personnels WHERE personnel_id=?");
-    $staff_query->execute([$_GET['personnel_id']]);
-    $staff_row = $staff_query->fetch();
+    $staff_query->execute([$personnel_id]);
+    $staff_row = $staff_query->fetch() ?: [];
 
     $emp_stat_query5 = $conn->prepare("SELECT * FROM shifts WHERE shift_id=?");
-    $emp_stat_query5->execute([$staff_row['shift_id']]);
+    $emp_stat_query5->execute([$staff_row['shift_id'] ?? 0]);
     $es_row5=$emp_stat_query5->fetch();
     
     // Get department/office name for leave application
-    $dept_name = 'Department of Health - Region X'; // Default value
-    $is_administrator = ($session_access === 'Admin');
+    $dept_name = 'Municipality of Hinoba-an'; // Default value
+    $is_administrator = in_array($session_access, ['Admin', 'Administrator'], true);
     if (!empty($staff_row['do_id'])) {
         $dept_query = $conn->prepare("SELECT dept_office_name FROM dept_offices WHERE do_id = :do_id LIMIT 1");
         $dept_query->execute([':do_id' => $staff_row['do_id']]);

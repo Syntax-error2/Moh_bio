@@ -28,7 +28,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page hr-module hr-requests">
     
     <?php include('navbar_header.php'); ?>
     
@@ -64,32 +64,21 @@
               <div id="new-updates" class="card updates recent-updated">
                 <div id="updates-header" class="card-header d-flex justify-content-between align-items-center">
                   
-                  <form method="POST">
-    <table>
-    <tr>
-        <td style="border: none; background-color: white;">
-            <h4>
-                <a style="color: white !important;" data-toggle="modal" data-target="#addTravelOrder" href="#" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i></a>
-                TRAVEL BULLETIN DATA TABLE
-            </h4>
-        </td>
-        <td style="border: none; background-color: white;">
-            <input type="date" name="date_from" class="form-control" value="<?php echo isset($_POST['date_from']) ? $_POST['date_from'] : date('Y-m-01'); ?>">
-        </td>
-        <td style="border: none; background-color: white; padding-left: 10px; padding-right: 10px;">
-            To
-        </td>
-        <td style="border: none; background-color: white;">
-            <input type="date" name="date_to" class="form-control" value="<?php echo isset($_POST['date_to']) ? $_POST['date_to'] : date('Y-m-t'); ?>">
-        </td>
-        <td style="border: none; background-color: white; padding-left: 10px;">
-            <button name="filterDate" class="btn btn-primary" title="Filter Date"><i class="fa fa-filter"></i></button> 
-            <a href="list_travel_order.php?cw=list_travel" class="btn btn-secondary" title="Reset"><i class="fa fa-refresh"></i></a> <button type="submit" formtarget="_blank" formaction="print_travel_report.php" class="btn btn-info" title="Print Report"><i class="fa fa-print"></i></button>
-            
-        </td>
-    </tr>
-    </table>
-</form>
+                  <div class="travel-tools">
+                <div class="record-heading">
+                  <h4>Travel bulletin</h4>
+                  <a data-toggle="modal" data-target="#addTravelOrder" href="#" class="btn btn-primary"><i class="fa fa-plus"></i> Add travel order</a>
+                </div>
+                <form method="POST" class="record-filters">
+                  <label>From<input type="date" name="date_from" class="form-control" value="<?php echo htmlspecialchars((string)($_POST['date_from'] ?? date('Y-m-01')), ENT_QUOTES, 'UTF-8'); ?>"></label>
+                  <label>To<input type="date" name="date_to" class="form-control" value="<?php echo htmlspecialchars((string)($_POST['date_to'] ?? date('Y-m-t')), ENT_QUOTES, 'UTF-8'); ?>"></label>
+                  <div class="filter-actions">
+                    <button name="filterDate" class="btn btn-primary" title="Filter Date"><i class="fa fa-filter"></i> Apply</button>
+                    <a href="list_travel_order.php?cw=list_travel" class="btn btn-secondary" title="Reset"><i class="fa fa-refresh"></i> Reset</a>
+                    <button type="submit" formtarget="_blank" formaction="print_travel_report.php" class="btn btn-info" title="Print Report"><i class="fa fa-print"></i> Print</button>
+                  </div>
+                </form>
+                </div>
                   
                   <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxContacts" aria-expanded="true" aria-controls="updates-boxContacts"><i class="fa fa-angle-down"></i></a>
                 
@@ -118,7 +107,13 @@
                       $date_from = isset($_POST['date_from']) ? $_POST['date_from'] : date('Y-m-01');
 $date_to = isset($_POST['date_to']) ? $_POST['date_to'] : date('Y-m-t');
 
-$new_clearance_query = $conn->query("SELECT travel_code, travel_date, purpose, description, location, travel_type, MAX(time_out) as time_out, MAX(time_in) as time_in FROM personnel_official_travel_logs GROUP BY travel_code, travel_date, purpose, description, location, travel_type ORDER BY MAX(travel_log_id) ASC");
+try {
+    $new_clearance_query = $conn->query("SELECT travel_code, travel_date, purpose, description, location, travel_type, MAX(time_out) as time_out, MAX(time_in) as time_in FROM personnel_official_travel_logs GROUP BY travel_code, travel_date, purpose, description, location, travel_type ORDER BY MAX(travel_log_id) ASC");
+} catch (PDOException $e) {
+    try { $conn->exec("ALTER TABLE personnel_official_travel_logs ADD COLUMN time_out VARCHAR(20) DEFAULT NULL"); } catch (PDOException $ignored) {}
+    try { $conn->exec("ALTER TABLE personnel_official_travel_logs ADD COLUMN time_in VARCHAR(20) DEFAULT NULL"); } catch (PDOException $ignored) {}
+    $new_clearance_query = $conn->query("SELECT travel_code, travel_date, purpose, description, location, travel_type, MAX(time_out) as time_out, MAX(time_in) as time_in FROM personnel_official_travel_logs GROUP BY travel_code, travel_date, purpose, description, location, travel_type ORDER BY MAX(travel_log_id) ASC");
+}
 $filtered_travels = [];
 while($nc_row = $new_clearance_query->fetch()) {
     $dates = explode(' - ', trim($nc_row['travel_date']));

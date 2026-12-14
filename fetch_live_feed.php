@@ -15,7 +15,7 @@ $logs = $query->fetchAll(PDO::FETCH_ASSOC);
 
 if(count($logs) == 0) {
     echo '<div class="text-center text-muted mt-5" style="opacity: 0.5;">
-            <i class="fa fa-fingerprint fa-3x mb-3"></i>
+            <i class="fa fa-hand-pointer-o fa-3x mb-3"></i>
             <h5 style="font-weight: 400;">No activity recorded today yet.</h5>
           </div>';
 } else {

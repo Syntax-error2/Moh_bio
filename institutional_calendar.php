@@ -47,7 +47,7 @@
   <?php include('menu_sidebar.php'); ?>
   
 
-    <div class="page">
+    <div class="page activity-calendar">
 
     <?php include('navbar_header.php'); ?>
     
@@ -63,15 +63,7 @@
         </div>
       </div>
 
-      <style>
-      .calendar-title-block { margin-bottom: 18px; }
-      .calendar-title-block h2 { margin-bottom: 4px; font-weight: 700; color: #243447; }
-      .calendar-title-block p { margin-bottom: 0; color: #6b7a88; }
-      .calendar-filter-card { border: 1px solid #d9e2ec; border-radius: 10px; background: #f8fbff; }
-      .calendar-month-nav { display: flex; flex-wrap: wrap; gap: 8px; }
-      .calendar-month-nav .month-link { border: 1px solid #d5dbe5; border-radius: 999px; padding: 6px 12px; color: #3a4b5c; background: #ffffff; text-decoration: none; }
-      .calendar-month-nav .month-link.active { background: #1f9d55; border-color: #1f9d55; color: #ffffff; font-weight: 700; }
-      </style>
+
       
       
       
@@ -83,24 +75,23 @@
             <div class="col-lg-8 col-md-8">
               <div class="calendar-title-block">
                 <h2>Institutional Calendar</h2>
-                <p>Manage monthly activities, holidays, and work-day display settings</p>
               </div>
             </div>
 
             <div class="col-lg-4 col-md-4 text-right">
-              <a style="color: white !important;" data-toggle="modal" data-target="#addSubjKinder" href="#addSubjKinder" class="btn btn-primary"><i class="fa fa-plus"></i> Add Activity</a>
+              <a data-toggle="modal" data-target="#addSubjKinder" href="#addSubjKinder" class="btn btn-primary"><i class="fa fa-plus"></i> Add Activity</a>
             </div>
 
             <div class="col-lg-12 col-md-12 mb-3">
-              <div class="calendar-filter-card p-3">
-                <form method="POST" class="form-inline">
-                  <label class="mr-2 mb-0">Year</label>
-                  <select name="selected_yyyy" class="form-control mr-2">
+              <div class="calendar-filter-card">
+                <form method="POST" class="form-inline calendar-year">
+                  <label for="calendarYear" class="mr-2 mb-0">Year</label>
+                  <select id="calendarYear" name="selected_yyyy" class="form-control mr-2">
                     <?php for ($y = 2019; $y <= 2035; $y++) { ?>
                       <option value="<?php echo $y; ?>" <?php if ((int)$selected_yyyy === $y) { echo 'selected'; } ?>><?php echo $y; ?></option>
                     <?php } ?>
                   </select>
-                  <button name="selectYear" class="btn btn-success">Browse Calendar Year</button>
+                  <button name="selectYear" class="btn btn-success">Go to year</button>
                 </form>
               </div>
             </div>
@@ -108,17 +99,17 @@
             <div class="col-lg-12 col-md-12 mb-3">
               <div class="calendar-month-nav">
                 <?php foreach ($month_names as $month_num => $month_title) { ?>
-                  <a href="institutional_calendar.php?mm=<?php echo $month_num; ?>&yyyy=<?php echo (int)$selected_yyyy; ?>" class="month-link <?php if ($mm === $month_num) { echo 'active'; } ?>"><?php echo substr($month_title, 0, 3); ?></a>
+                  <a href="institutional_calendar.php?mm=<?php echo $month_num; ?>&yyyy=<?php echo (int)$selected_yyyy; ?>" class="month-link" <?php if ($mm === (string)$month_num) echo 'aria-current="date"'; ?>><?php echo substr($month_title, 0, 3); ?></a>
                 <?php } ?>
               </div>
             </div>
                 
-              <!-- kinder 1     -->
+              <div class="col-12">
               <div id="new-updates" class="card updates recent-updated">
                 <div id="updates-header" class="card-header d-flex justify-content-between align-items-center">
                   <h2 class="h5 display">
                   
-                  <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder"><strong style="font-weight: bolder;">Activities for the Month of <?php echo $mmWords; ?> - <?php echo (int)$selected_yyyy; ?></strong></a>
+                  <a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder"><strong style="font-weight: bolder;">Activities for <?php echo $mmWords; ?> <?php echo (int)$selected_yyyy; ?></strong></a>
                   
                   </h2><a data-toggle="collapse" data-parent="#new-updates" href="#updates-boxKinder" aria-expanded="true" aria-controls="updates-boxKinder"><i class="fa fa-angle-down"></i></a>
                 </div>
@@ -349,8 +340,6 @@
                    
                 </div>
               </div>
-              <!-- kinder End-->
-             
             </div>
             
           </div>

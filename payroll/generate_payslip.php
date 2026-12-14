@@ -108,12 +108,17 @@ try {
     $net_pay = $total_gross - $total_deductions;
     
     // ===========================================
-    // 5. GET SCHOOL INFORMATION (for header)
+    // 5. GET INSTITUTION INFORMATION (for header)
     // ===========================================
-    $school_query = $conn->query("SELECT * FROM school_form LIMIT 1");
-    $school_info = $school_query->fetch(PDO::FETCH_ASSOC);
+    $school_info = [];
+    try {
+        $school_query = $conn->query("SELECT * FROM institution_preferences LIMIT 1");
+        $school_info = $school_query->fetch(PDO::FETCH_ASSOC) ?: [];
+    } catch (PDOException $e) {
+        $school_info = [];
+    }
     
-    $school_name = $school_info['schoolName'] ?? 'Ministry of Health';
+    $school_name = $school_info['institution_name'] ?? ($school_info['schoolName'] ?? 'Municipality of Hinoba-an');
     $division = $school_info['division'] ?? 'Human Resource Management System';
     $region = $school_info['region'] ?? '';
     

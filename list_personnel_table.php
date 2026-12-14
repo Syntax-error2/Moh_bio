@@ -1,8 +1,27 @@
-
-                    <div class="col-lg-12" style="margin-bottom: 12px;">
-                    <div class="table-responsive" style="margin-top: 12px;">
-                    
-                    <table id="" class="display personnel-table" style="width:100%">
+<?php
+// Match the active personnel count in session.php, even for unassigned staff.
+$directorySql = "SELECT p.personnel_id, p.do_id, p.personnel_id_code, p.RFTag_id,
+                        p.biometric_id, p.img, p.fname, p.mname, p.lname, p.suffix,
+                        s.shift_name, s.type, e.emp_stat_name
+                 FROM personnels p
+                 LEFT JOIN shifts s ON p.shift_id = s.shift_id
+                 LEFT JOIN emp_status e ON p.empStat_id = e.empStat_id
+                 WHERE (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ')";
+$directoryParams = [];
+if ($dept !== 'All') {
+    $directorySql .= ' AND p.do_id = :dept';
+    $directoryParams[':dept'] = $dept;
+} elseif (($searched ?? '') !== '') {
+    $directorySql .= ' AND (p.personnel_id_code LIKE :code OR p.lname LIKE :surname)';
+    $directoryParams[':code'] = $directoryParams[':surname'] = '%' . $searched . '%';
+}
+$staff_query = $conn->prepare($directorySql . ' ORDER BY p.lname, p.fname, p.personnel_id');
+$staff_query->execute($directoryParams);
+$directoryRows = $staff_query->fetchAll(PDO::FETCH_ASSOC);
+?>
+<div class="col-lg-12 mb-3">
+    <div class="table-responsive mt-3">
+        <table class="display personnel-table" style="width:100%" data-order='[]' <?php if ($dept === 'All') echo 'data-searching="false"'; ?>>
                       
                       <thead>
                         <tr>
@@ -13,25 +32,7 @@
                       </thead>
                       
                       <tbody>
-                      
-                            <?php
-                            
-                            $dept_id = $_GET['dept'] ?? '';
-                            $staff_query = $conn->prepare("
-                                SELECT 
-                                    p.*, 
-                                    s.shift_name, 
-                                    s.type,
-                                    e.emp_stat_name
-                                FROM personnels p 
-                                LEFT JOIN shifts s ON p.shift_id = s.shift_id 
-                                LEFT JOIN emp_status e ON p.empStat_id = e.empStat_id
-                                WHERE p.do_id = :dept_id AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ') 
-                                ORDER BY p.lname, p.fname ASC
-                            ");
-                            $staff_query->execute([':dept_id' => $dept_id]);
-                            while ($staff_row = $staff_query->fetch()){
-                                
+                            <?php foreach ($directoryRows as $staff_row) {
                             $personnel_id=$staff_row['personnel_id'];
                             
                             ?>
@@ -39,8 +40,8 @@
                             <tr>
                             <td>
                             <div class="personnel-cell d-flex align-items-center">
-                              <a href="updateStudentImg.php?personnel_id=<?php echo $personnel_id; ?>&dept=<?php echo $_GET['dept']; ?>">
-                                <img src="personnelImg/<?php echo $staff_row['img']; ?>" width="64" height="64" class="personnel-avatar img-fluid rounded" />
+                              <a href="updateStudentImg.php?personnel_id=<?php echo $personnel_id; ?>&dept=<?php echo (int)$staff_row['do_id']; ?>">
+                                <img loading="lazy" src="personnelImg/<?php echo $staff_row['img']; ?>" width="64" height="64" alt="Update photo" class="personnel-avatar img-fluid rounded" />
                               </a>
                               <div class="personnel-meta">
                                 <div class="personnel-code-row">
@@ -66,8 +67,8 @@
                             </td>
                            
                            <td style="text-align: center;">
-                             <a title="View complete personnel data..." href="list_personnel_individual_details.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $personnel_id; ?>" class="btn btn-info btn-sm mr-1 text-white"><i class="fa fa-info-circle"></i></a>
-                             <button data-toggle="dropdown" type="button" class="btn btn-outline-primary btn-sm">&nbsp;<i class="fa fa-ellipsis-v"></i>&nbsp;</button>
+                             <a aria-label="View profile" title="View profile" href="list_personnel_individual_details.php?dept=<?php echo (int)$staff_row['do_id']; ?>&personnel_id=<?php echo $personnel_id; ?>" class="btn btn-light border btn-sm mr-1"><i class="fa fa-user"></i> Profile</a>
+                             <button aria-label="More personnel actions" data-toggle="dropdown" type="button" class="btn btn-outline-primary btn-sm">&nbsp;<i class="fa fa-ellipsis-v"></i>&nbsp;</button>
                             <div class="dropdown-menu">
 
                             <a title="Edit personnel..." href="edit_completePersonnelData.php?dept=<?php echo $staff_row['do_id']; ?>&personnel_id=<?php echo $personnel_id; ?>" class="dropdown-item"><i class="fa fa-pencil"></i> Edit Profile</a>
@@ -85,10 +86,10 @@
                                 
                                 <!-- Leave Management Dropdown -->
                                 <h6 class="dropdown-header"><i class="fa fa-calendar"></i> Leave Management</h6>
-                                <a href="#" data-toggle="modal" data-target="#add_leave_application" class="dropdown-item" onclick="setPersonnelForLeaveApp(<?php echo $personnel_id; ?>, '<?php echo htmlspecialchars($staff_row['lname'] . ', ' . $staff_row['fname'], ENT_QUOTES); ?>')">
+                                <a href="#" data-toggle="modal" data-target="#add_leave_application" class="dropdown-item" data-employee-name="<?php echo htmlspecialchars($staff_row['lname'] . ', ' . $staff_row['fname'], ENT_QUOTES, 'UTF-8'); ?>" onclick="setPersonnelForLeaveApp(<?php echo (int)$personnel_id; ?>, this.dataset.employeeName)">
                                     <i class="fa fa-file-text"></i> Leave Application
                                 </a>
-                                <a href="leave_card.php?dept=<?php echo $_GET['dept'] ?? ''; ?>&personnel_id=<?php echo $personnel_id; ?>" class="dropdown-item">
+                                <a href="leave_card.php?dept=<?php echo (int)$staff_row['do_id']; ?>&personnel_id=<?php echo $personnel_id; ?>" class="dropdown-item">
                                     <i class="fa fa-book"></i> Leave Card
                                 </a>
                                 <?php } else { ?>
@@ -118,21 +119,20 @@
                            </td>
                            
                         </tr>
-                        
-                        <?php include('print_monthly_attendance_modal_csf48.php'); ?>
-                        <?php include('print_monthly_attendance_modal.php'); ?>
-                        <?php include('print_monthly_LV_modal.php'); ?>
-                        <?php include('print_monthly_DTRNotes_modal.php'); ?>
-                        <?php include('print_yearly_DTRSummary_modal.php'); ?>
-                        
-                         <?php } ?>
-                         
+                        <?php } ?>
                       </tbody>
-                      
-                    </table>
-                    
-                    </div>
-                    </div>
-                    
-                    <!-- Leave Application Modal (Outside Loop) -->
-                    <?php include('add_leave_application_modal_list.php'); ?>
+        </table>
+    </div>
+</div>
+<?php
+// Keep forms outside the table so sorting and pagination do not detach them.
+foreach ($directoryRows as $staff_row) {
+    $personnel_id = (int)$staff_row['personnel_id'];
+    $directoryModalId = $personnel_id;
+    include 'print_monthly_attendance_modal_csf48.php';
+    include 'print_monthly_attendance_modal.php';
+    include 'print_monthly_LV_modal.php';
+}
+unset($directoryModalId, $staff_row, $directoryRows);
+include 'add_leave_application_modal_list.php';
+?>

@@ -1,14 +1,15 @@
 <?php
-include('session.php');
-include('dbcon.php');
-require_once('dtr_sync_lib.php');
+require_once __DIR__ . '/dbcon.php';
+require_once __DIR__ . '/admin_access.php';
+requireHrisAdministrator($conn);
+requireHrisAdminForm();
+require_once __DIR__ . '/dtr_sync_lib.php';
 
-if (!isset($_SESSION['id']) && !isset($_SESSION['username'])) {
-    http_response_code(403);
-    die("Access denied. Please log in first.");
+$specificFile = $_POST['file'] ?? '';
+if (!is_string($specificFile) || ($specificFile !== '' && !preg_match('/\A[A-Za-z0-9_.-]+\.dtr\z/i', $specificFile))) {
+    http_response_code(400);
+    exit('Select a valid DTR package.');
 }
-
-$specificFile = isset($_GET['file']) ? basename($_GET['file']) : '';
 
 ensureDtrFoldersExist();
 
@@ -46,16 +47,24 @@ $totalLogsInserted = 0;
 $totalLogsSkipped = 0;
 $processedCount = 0;
 $allUnmatched = [];
+$fileErrors = [];
 
 // Pre-load maps once for maximum performance across multiple files
 $maps = loadPersonnelResolutionMaps($conn);
 
 try {
     foreach ($filesToProcess as $filePath) {
-        $content = file_get_contents($filePath);
-        if (!$content) continue;
-
-        $res = processDtrImportPackage($conn, $content, $maps);
+        $name = basename($filePath);
+        try {
+            $content = @file_get_contents($filePath);
+            if ($content === false || $content === '') {
+                throw new RuntimeException('The file is unreadable or empty.');
+            }
+            $res = processDtrImportPackage($conn, $content, $maps);
+        } catch (Throwable $e) {
+            $fileErrors[] = $name . ' — ' . $e->getMessage();
+            continue;
+        }
 
         $totalBioInserted += $res['bio_inserted'];
         $totalBioUpdated += $res['bio_updated'];
@@ -67,14 +76,17 @@ try {
         }
 
         // Move processed file into imported archive subfolder
-        $destArchive = DTR_IMPORTED_DIR . DIRECTORY_SEPARATOR . date('Ymd_His') . '_' . basename($filePath);
-        @rename($filePath, $destArchive);
+        $destArchive = DTR_IMPORTED_DIR . DIRECTORY_SEPARATOR . date('Ymd_His') . '_' . $name;
+        if (!@rename($filePath, $destArchive)) {
+            $fileErrors[] = $name . ' — Imported successfully, but the file could not be moved to the archive.';
+        }
         $processedCount++;
     }
 
     $_SESSION['dtr_sync_flash'] = [
-        'type' => 'success',
-        'title' => "Spare Folder Auto-Import Completed ($processedCount file(s) processed)!",
+        'type' => ($fileErrors || $allUnmatched) ? 'warning' : 'success',
+        'title' => "Spare Folder Import ($processedCount file(s) processed)",
+        'file_errors' => $fileErrors,
         'details' => [
             'file_name' => "$processedCount package(s) from spare folder",
             'exported_at' => date('Y-m-d H:i:s'),

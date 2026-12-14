@@ -2,7 +2,7 @@
                           <div id="restDaySetup<?php echo $staff_row['RFTag_id']; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" class="modal fade text-left">
                             <div role="document" class="modal-dialog">
                               <div class="modal-content">
-                              <form action="save_updateMonthlyLog.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>" method="POST">
+                              <form action="save_updateMonthlyLog.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? '', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo htmlspecialchars($_GET['personnel_id'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" method="POST">
 
                                 <div class="modal-header">
                                   <h5 id="exampleModalLabel" class="modal-title">Rest Day Settings</h5>
@@ -152,14 +152,13 @@
                                               <div class="col-md-3">
                                                  
                                                 <select name="selectedYYYY" class="form-control">
-                                                <option><?php echo date('Y'); ?></option>
-                                                <option>2020</option>
-                                                <option>2021</option>
-                                                <option>2022</option>
-                                                <option>2023</option>
-                                                <option>2024</option>
-                                                <option>2025</option>
-                                                
+                                                <?php
+                                                $curY = (int)date('Y');
+                                                for ($yr = $curY - 5; $yr <= $curY + 5; $yr++) {
+                                                    $sel = ($yr === $curY) ? ' selected' : '';
+                                                    echo "<option value=\"$yr\"$sel>$yr</option>\n";
+                                                }
+                                                ?>
                                                 </select>
                                                 <small class="form-text">Select Year</small>
                                               </div>
@@ -169,9 +168,11 @@
                               </div>
                                 
                                 <?php
-                                $restDay_query = $conn->query("SELECT log_id, logDate FROM personnel_logs WHERE RFTag_id='$staff_row[RFTag_id]' AND remarks='REST DAY' ORDER BY log_id DESC") ;
+                                $restDay_query = $conn->prepare("SELECT log_id, logDate FROM personnel_logs WHERE RFTag_id = ? AND remarks = 'REST DAY' ORDER BY log_id DESC");
+                                $restDay_query->execute([$staff_row['RFTag_id'] ?? '']);
+                                $restDay_rows = $restDay_query->fetchAll(PDO::FETCH_ASSOC);
                                 
-                                if($restDay_query->rowCount()>0){
+                                if(count($restDay_rows) > 0){
                                 ?>
                                 <div class="table-responsive" style="margin-top: 12px;">
                                 <table id="" class="display" style="width:100%">
@@ -186,17 +187,17 @@
                                   <tbody>
                                   
                                         <?php
-                                        while ($rd_row = $restDay_query->fetch()) 
+                                        foreach ($restDay_rows as $rd_row)
                                         {  ?>
                        
                                     <tr>
                                     
-                                      <td><?php echo $rd_row['logDate']; ?></td>
+                                      <td><?php echo htmlspecialchars($rd_row['logDate'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 
                                       
                                       <td>
                    
-                                      <a style="color: white !important;" data-toggle="modal" data-target="#deleteRD<?php echo $rd_row['log_id']; ?>" href="#" class="btn btn-danger"><i class="fa fa-times"></i></a>
+                                      <button type="button" data-toggle="modal" data-target="#deleteRD<?php echo (int)$rd_row['log_id']; ?>" class="btn btn-danger btn-sm"><i class="fa fa-times"></i></button>
                                       
                                       </td>
                                     </tr>
@@ -211,46 +212,42 @@
                               </div>
                                 
                                 <div class="modal-footer">
-                                  <a style="color: white;" href="" data-dismiss="modal" class="btn btn-secondary">Cancel</a>
+                                  <button type="button" data-dismiss="modal" class="btn btn-secondary">Cancel</button>
                                   <button name="saveRD" type="submit" class="btn btn-info">Add Rest Day</button>
                                 </div>
                                 </form>
-                                
-                                <?php
-                                         
-                                $restDay_query = $conn->query("SELECT log_id, logDate FROM personnel_logs WHERE RFTag_id='$staff_row[RFTag_id]' AND remarks='REST DAY' ORDER BY log_id DESC") ;
-                                while ($rd_row = $restDay_query->fetch()) 
-                                {  ?>
-                              <!-- delete Class Modal -->
-                              <div id="deleteRD<?php echo $rd_row['log_id']; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" class="modal fade text-left">
-                                <div role="document" class="modal-dialog">
-                                  <div class="modal-content">
-                                  <form action="save_updateMonthlyLog.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&logDate=<?php echo $rd_row['logDate']; ?>" method="POST">
-                                  <input name="log_id" value="<?php echo $rd_row['log_id']; ?>" type="hidden" />
-                                   
-                                    <div class="modal-header">
-                                      <h5 id="exampleModalLabel" class="modal-title">Delete Rest Day</h5>
-                                      <button type="button" data-dismiss="modal" aria-label="Close" class="close"><span aria-hidden="true" class="fa fa-times"></span></button>
-                                    </div>
-                                    
-                                    <div class="modal-body">
-                                       
-                                    <h4>Are you sure you want to delete rest day:<br /><br /><?php echo $rd_row['logDate']; ?>?</h4>
-                                      
-                                    </div>
-                                    
-                                    <div class="modal-footer">
-                                      <a style="color: white;" href="" data-dismiss="modal" class="btn btn-primary">No</a>
-                                      <button name="delRD" type="submit" class="btn btn-danger">Yes</button>
-                                    </div>
-                                    </form>
-                                  </div>
-                                </div>
-                              </div>
-                              <!-- end delete Class Modal -->
-                              <?php } ?>
                               </div>
                             </div>
                           </div>
-                          <!-- end Edit Time Sched Modal -->  
+                          <!-- end Edit Time Sched Modal -->
+
+                          <?php foreach ($restDay_rows as $rd_row) { ?>
+                          <!-- delete Rest Day Modal (sibling, not nested) -->
+                          <div id="deleteRD<?php echo (int)$rd_row['log_id']; ?>" tabindex="-1" role="dialog" aria-labelledby="deleteRDLabel<?php echo (int)$rd_row['log_id']; ?>" aria-hidden="true" class="modal fade text-left">
+                            <div role="document" class="modal-dialog">
+                              <div class="modal-content">
+                              <form action="save_updateMonthlyLog.php?dept=<?php echo htmlspecialchars($_GET['dept'] ?? '', ENT_QUOTES, 'UTF-8'); ?>&personnel_id=<?php echo htmlspecialchars($_GET['personnel_id'] ?? '', ENT_QUOTES, 'UTF-8'); ?>&logDate=<?php echo urlencode($rd_row['logDate']); ?>" method="POST">
+                              <input name="log_id" value="<?php echo (int)$rd_row['log_id']; ?>" type="hidden" />
+
+                                <div class="modal-header">
+                                  <h5 id="deleteRDLabel<?php echo (int)$rd_row['log_id']; ?>" class="modal-title">Delete Rest Day</h5>
+                                  <button type="button" data-dismiss="modal" aria-label="Close" class="close"><span aria-hidden="true" class="fa fa-times"></span></button>
+                                </div>
+                                
+                                <div class="modal-body">
+                                   
+                                <h4>Are you sure you want to delete rest day:<br /><br /><?php echo htmlspecialchars($rd_row['logDate'], ENT_QUOTES, 'UTF-8'); ?>?</h4>
+
+                                </div>
+
+                                <div class="modal-footer">
+                                  <button type="button" data-dismiss="modal" class="btn btn-primary">No</button>
+                                  <button name="delRD" type="submit" class="btn btn-danger">Yes</button>
+                                </div>
+                                </form>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- end delete Rest Day Modal -->
+                          <?php } ?>
                           

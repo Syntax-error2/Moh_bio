@@ -1,0 +1,17 @@
+#attendance-today{padding:0;margin:1.4rem 0}
+.hr-pulse{background:white;border:1px solid #dbe3e9;border-radius:7px;padding:18px;color:#253441;font-size:14px;line-height:1.5}
+.pulse-head,.pulse-tasks{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+.pulse-head span,.hr-pulse small{color:#576878}
+.pulse-head a{margin-left:auto}
+.hr-pulse a,[data-office-attendance] a{color:#176f39;font-weight:600}
+.pulse-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));margin:14px 0;border-block:1px solid #dbe3e9}
+.pulse-metrics a{padding:12px 6px;font-size:13px}
+.pulse-metrics strong{display:block;color:#253441;font-size:23px;font-variant-numeric:tabular-nums}
+.pulse-metrics a:hover,.pulse-metrics a[aria-current]{background:#edf8f0}
+.pulse-tasks{margin-top:14px}
+.pulse-warning{background:#fff5de;padding:10px;color:#704517;margin:10px 0}
+[data-office-attendance]{grid-column:1/-1}
+[data-office-attendance]:empty{display:none}
+[data-office-attendance] summary{cursor:pointer;color:#374554;font-size:13px;line-height:2.25}
+[data-office-attendance] a{display:inline-block;margin:5px 12px 6px 0;font-size:13px}
+@media(max-width:560px){.pulse-metrics{grid-template-columns:repeat(2,1fr)}.pulse-head a{margin-left:0}.hr-pulse{padding:12px}}

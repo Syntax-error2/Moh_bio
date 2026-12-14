@@ -189,7 +189,7 @@
         <!-- Mayor Section -->
         <div class="card mb-3">
           <div class="card-header bg-dark text-white">
-            <strong><i class="fa fa-user-tie"></i> Municipal Mayor</strong>
+            <strong><i class="fa fa-user"></i> Municipal Mayor</strong>
           </div>
           <div class="card-body">
             <div class="form-group row">

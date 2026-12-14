@@ -33,10 +33,7 @@ $page_title = "Payroll Profiles (Templates)";
             display: flex;
             flex-direction: column;
         }
-        .profile-card:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            transform: translateY(-2px);
-        }
+
         .profile-header {
             display: flex;
             justify-content: space-between;
@@ -93,32 +90,13 @@ $page_title = "Payroll Profiles (Templates)";
             color: white;
             font-weight: 600;
         }
-        .stats-card {
-            background: #33b35a;
-            color: white;
-            padding: 20px;
-            border-radius: 8px;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .stats-card h3 {
-            font-size: 2rem;
-            margin: 0;
-        }
-        .stats-card p {
-            margin: 5px 0 0 0;
-            opacity: 0.9;
-        }
     </style>
 
 <body>
 
 <?php include('menu_sidebar.php'); ?>
 
-<div class="page">
+<div class="page hr-module hr-payroll">
 
 <?php include('navbar_header.php'); ?>
 

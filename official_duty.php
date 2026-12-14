@@ -58,10 +58,33 @@ function isNonDeductibleSpecialLeave($particulars, $remarks = '')
 {
     $p = strtoupper(trim((string)$particulars));
     $r = strtoupper(trim((string)$remarks));
-    $combined = $p . ' ' . $r;
+    $combined = trim($p . ' ' . $r);
     
-    if (empty($combined)) {
+    if ($combined === '') {
         return false;
+    }
+
+    // Never treat an entry as non-deductible if it explicitly charges a deductible leave type
+    $deductibleKeywords = [
+        'FORCED LEAVE',
+        'FORCE LEAVE',
+        'VACATION LEAVE',
+        'SICK LEAVE',
+        'MONETIZATION',
+        'MONETIZE',
+        'TERMINAL LEAVE'
+    ];
+    foreach ($deductibleKeywords as $dkw) {
+        if (strpos($p, $dkw) !== false) {
+            return false;
+        }
+    }
+    if ($p === '' || $p === 'LEAVE APPLICATION' || $p === 'MANUAL ADJUSTMENT' || $p === 'LEAVE') {
+        foreach ($deductibleKeywords as $dkw) {
+            if (strpos($r, $dkw) !== false) {
+                return false;
+            }
+        }
     }
 
     // High-priority matches for special non-deductible leaves
@@ -78,16 +101,88 @@ function isNonDeductibleSpecialLeave($particulars, $remarks = '')
         'MAGNA CARTA',
         'VAWC',
         'SPECIAL PRIVILEGE',
-        'SPL'
+        'SPL',
+        'STUDY LEAVE'
     ];
 
+    // Check particulars first; only fall back to remarks if particulars is generic/empty
     foreach ($specialKeywords as $kw) {
-        if (strpos($p, $kw) !== false || strpos($r, $kw) !== false) {
+        if (strpos($p, $kw) !== false) {
             return true;
+        }
+    }
+    if ($p === '' || $p === 'LEAVE APPLICATION' || $p === 'MANUAL ADJUSTMENT' || $p === 'LEAVE') {
+        foreach ($specialKeywords as $kw) {
+            if (strpos($r, $kw) !== false) {
+                return true;
+            }
         }
     }
 
     return false;
+}
+
+/**
+ * Parses the start timestamp of a leave credit log period (e.g. "08-26-26 - 08-29-26" or "8/1/2026 - 8/31/2026").
+ * Recovers from 2-digit year typos on the start date (e.g. "08-26-06 - 08-29-26") by adopting the end date's year
+ * when the start year is < 2020 and the end year is >= 2020.
+ */
+function parseLeavePeriodStartTimestamp($period, $dateLogged = '')
+{
+    $parts = explode(' - ', (string)$period);
+    $startRaw = trim($parts[0] ?? '');
+    $endRaw = trim($parts[1] ?? '');
+
+    $tsStart = $startRaw !== '' ? strtotime(str_replace('-', '/', $startRaw)) : false;
+    $tsEnd = $endRaw !== '' ? strtotime(str_replace('-', '/', $endRaw)) : false;
+
+    if ($tsStart && $tsEnd) {
+        $startYear = (int)date('Y', $tsStart);
+        $endYear = (int)date('Y', $tsEnd);
+        if ($startYear < 2020 && $endYear >= 2020) {
+            $fixedStart = strtotime($endYear . '-' . date('m-d', $tsStart));
+            if ($fixedStart) {
+                $tsStart = $fixedStart;
+            }
+        }
+    }
+
+    if (!$tsStart && !empty($dateLogged)) {
+        $tsStart = strtotime((string)$dateLogged);
+    }
+
+    return $tsStart ? (int)$tsStart : 0;
+}
+
+/**
+ * Normalizes a date string to YYYY-MM-DD and fixes 4-digit year typos from <input type="date">
+ * (e.g. "0006-11-12" or "0026-11-12" becomes "2026-11-12").
+ */
+function normalizeLeaveDateYmd($rawDate, $referenceDate = '')
+{
+    $raw = trim((string)$rawDate);
+    if ($raw === '') {
+        return '';
+    }
+    $ts = strtotime(str_replace('-', '/', $raw));
+    if (!$ts) {
+        return $raw;
+    }
+    $year = (int)date('Y', $ts);
+    if ($year < 1900) {
+        $refYear = (int)date('Y');
+        if ($referenceDate !== '') {
+            $refTs = strtotime(str_replace('-', '/', $referenceDate));
+            if ($refTs && (int)date('Y', $refTs) >= 2000) {
+                $refYear = (int)date('Y', $refTs);
+            }
+        }
+        $fixedTs = strtotime($refYear . '-' . date('m-d', $ts));
+        if ($fixedTs) {
+            $ts = $fixedTs;
+        }
+    }
+    return date('Y-m-d', $ts);
 }
 
 /**
@@ -193,13 +288,68 @@ function syncLeaveApplicantToCreditLogs($conn, $app)
     $period_str = $raw_date;
     if (!empty($raw_date)) {
         $parts = explode(' - ', $raw_date);
-        $d1 = strtotime(str_replace('-', '/', trim($parts[0])));
-        $d2 = isset($parts[1]) ? strtotime(str_replace('-', '/', trim($parts[1]))) : $d1;
+        $d1 = parseLeavePeriodStartTimestamp($raw_date);
+        $d2_norm = isset($parts[1]) ? normalizeLeaveDateYmd(trim($parts[1])) : '';
+        $d2 = $d2_norm !== '' ? strtotime($d2_norm) : $d1;
         if ($d1 && $d2) {
             // Only auto-sync approved applications from 2026 onwards for a fresh start (ignore old RFID records)
             if ((int)date('Y', $d1) < 2026) {
                 return false;
             }
+
+            // Check existing logs for Balance Forwarded cutoff and overlapping manual leave entries
+            $stmt_existing = $conn->prepare("SELECT log_type, period, particulars, remarks, date_logged FROM leave_credit_logs WHERE personnel_id = ?");
+            $stmt_existing->execute([$applicant_id]);
+            $existing_logs = $stmt_existing->fetchAll(PDO::FETCH_ASSOC);
+
+            $app_start_day = strtotime(date('Y-m-d', $d1));
+            $app_end_day = strtotime(date('Y-m-d', $d2));
+            if ($app_end_day < $app_start_day) {
+                $app_end_day = $app_start_day;
+            }
+
+            foreach ($existing_logs as $ex) {
+                $ex_part = trim((string)($ex['particulars'] ?? ''));
+                $ex_type = trim((string)($ex['log_type'] ?? ''));
+                $ex_per = trim((string)($ex['period'] ?? ''));
+                if ($ex_per === '') {
+                    continue;
+                }
+                $ex_parts = explode(' - ', $ex_per);
+                $ex_s = parseLeavePeriodStartTimestamp($ex_per, $ex['date_logged'] ?? '');
+                $ex_e_raw = isset($ex_parts[1]) ? trim($ex_parts[1]) : trim($ex_parts[0]);
+                $ex_e = $ex_e_raw !== '' ? strtotime(str_replace('-', '/', $ex_e_raw)) : $ex_s;
+                if (!$ex_e) {
+                    $ex_e = $ex_s;
+                }
+
+                // 1. Do not auto-sync leaves on or before the Balance Forwarded cutoff period (e.g. June 30, 2026)
+                if (stripos($ex_part, 'Balance Forwarded') !== false && $ex_e) {
+                    $bf_end_day = strtotime(date('Y-m-d', $ex_e));
+                    if ($app_start_day <= $bf_end_day) {
+                        return false;
+                    }
+                }
+
+                // 2. Do not double-log/double-deduct if HR already recorded a non-accrual leave/absence entry overlapping these dates
+                $is_accrual_or_bf = (
+                    strcasecmp($ex_type, 'Monthly Earn') === 0 ||
+                    stripos($ex_part, 'Accrual') !== false ||
+                    stripos($ex_part, 'Balance Forwarded') !== false ||
+                    stripos((string)($ex['remarks'] ?? ''), 'Auto-accrual') !== false
+                );
+                if (!$is_accrual_or_bf && $ex_s && $ex_e) {
+                    $ex_start_day = strtotime(date('Y-m-d', $ex_s));
+                    $ex_end_day = strtotime(date('Y-m-d', $ex_e));
+                    if ($ex_end_day < $ex_start_day) {
+                        $ex_end_day = $ex_start_day;
+                    }
+                    if ($app_start_day <= $ex_end_day && $app_end_day >= $ex_start_day) {
+                        return false;
+                    }
+                }
+            }
+
             $p1 = date('m-d-y', $d1);
             $p2 = date('m-d-y', $d2);
             $period_str = ($p1 === $p2) ? $p1 : ($p1 . ' - ' . $p2);
@@ -356,6 +506,178 @@ function syncLeaveApplicantToCreditLogs($conn, $app)
 }
 
 /**
+ * Checks whether a personnel already has a monthly leave accrual entry for the given YYYY-MM month.
+ */
+function personnelHasMonthlyAccrual($conn, $personnel_id, $yearMonth)
+{
+    $personnel_id = (int)$personnel_id;
+    if (!$conn || $personnel_id <= 0 || empty($yearMonth)) {
+        return false;
+    }
+
+    $stmt = $conn->prepare("SELECT log_id, log_type, period, particulars, vl_amount, sl_amount, remarks, date_logged FROM leave_credit_logs WHERE personnel_id = ?");
+    $stmt->execute([$personnel_id]);
+    $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($logs as $l) {
+        $type = strtolower(trim((string)($l['log_type'] ?? '')));
+        $part = strtolower(trim((string)($l['particulars'] ?? '')));
+        $rem = (string)($l['remarks'] ?? '');
+        $is_accrual = (
+            $type === 'monthly earn' ||
+            $part === 'accrual' ||
+            stripos($rem, 'auto-accrual') !== false ||
+            stripos($rem, 'earned monthly leave') !== false
+        );
+        if (!$is_accrual || ((float)$l['vl_amount'] <= 0 && (float)$l['sl_amount'] <= 0)) {
+            continue;
+        }
+        if (stripos($rem, 'Auto-accrual for ' . $yearMonth) !== false) {
+            return true;
+        }
+        $ts = parseLeavePeriodStartTimestamp($l['period'] ?? '', $l['date_logged'] ?? '');
+        if ($ts && date('Y-m', $ts) === $yearMonth) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Recalculates a personnel's vl_balance and sl_balance chronologically from leave_credit_logs,
+ * using the exact same filtering and period sorting as the Leave Card view.
+ */
+function recalculatePersonnelLeaveBalances($conn, $personnel_id)
+{
+    $personnel_id = (int)$personnel_id;
+    if (!$conn || $personnel_id <= 0) {
+        return ['vl_balance' => 0.000, 'sl_balance' => 0.000, 'log_count' => 0];
+    }
+
+    $stmt = $conn->prepare("SELECT * FROM leave_credit_logs WHERE personnel_id = ? ORDER BY log_id ASC");
+    $stmt->execute([$personnel_id]);
+    $all_logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $raw_count = count($all_logs);
+
+    $filtered = array_values(array_filter($all_logs, function ($log) {
+        if (isZeroValueOfficialDutyLeaveLog($log)) {
+            return false;
+        }
+        if (($log['log_type'] ?? '') === 'Leave Application' && stripos((string)($log['remarks'] ?? ''), 'Applied for') !== false && stripos((string)($log['remarks'] ?? ''), '[HR Encoded]') === false) {
+            $ts = parseLeavePeriodStartTimestamp($log['period'] ?? '', $log['date_logged'] ?? '');
+            $y = $ts ? (int)date('Y', $ts) : 0;
+            if ($y > 0 && $y < 2026) {
+                return false;
+            }
+        }
+        return true;
+    }));
+
+    usort($filtered, function ($a, $b) {
+        $tsA = parseLeavePeriodStartTimestamp($a['period'] ?? '', $a['date_logged'] ?? '');
+        $tsB = parseLeavePeriodStartTimestamp($b['period'] ?? '', $b['date_logged'] ?? '');
+        if ($tsA == $tsB) {
+            return (int)$a['log_id'] <=> (int)$b['log_id'];
+        }
+        return $tsA <=> $tsB;
+    });
+
+    $v_run = 0.000;
+    $s_run = 0.000;
+    foreach ($filtered as $l) {
+        $v_run += (float)$l['vl_amount'];
+        if ($v_run < 0) $v_run = 0.000;
+        $s_run += (float)$l['sl_amount'];
+        if ($s_run < 0) $s_run = 0.000;
+    }
+
+    $upd = $conn->prepare("UPDATE personnels SET vl_balance = ?, sl_balance = ? WHERE personnel_id = ?");
+    $upd->execute([$v_run, $s_run, $personnel_id]);
+
+    return ['vl_balance' => $v_run, 'sl_balance' => $s_run, 'log_count' => $raw_count];
+}
+
+/**
+ * Cleans up erroneous 'Manual Adjustment' ('Refunded deleted ...') entries and any orphaned
+ * 'Applied for ... [Code: XXXXX]' leave logs whose leave_applicants record was deleted,
+ * then recalculates accurate chronological leave balances for each affected employee.
+ */
+function cleanupErroneousLeaveRefundLogs($conn, $personnel_id = null)
+{
+    if (!$conn) {
+        return 0;
+    }
+
+    $affected_pids = [];
+    $cleaned = 0;
+
+    try {
+        if ($personnel_id !== null && (int)$personnel_id > 0) {
+            $pid = (int)$personnel_id;
+            $stmt_ref = $conn->prepare("SELECT log_id, personnel_id FROM leave_credit_logs WHERE personnel_id = ? AND log_type = 'Manual Adjustment' AND remarks LIKE 'Refunded deleted %'");
+            $stmt_ref->execute([$pid]);
+            $ref_rows = $stmt_ref->fetchAll(PDO::FETCH_ASSOC);
+            if (!empty($ref_rows)) {
+                $del_ref = $conn->prepare("DELETE FROM leave_credit_logs WHERE log_id = ?");
+                foreach ($ref_rows as $rr) {
+                    $del_ref->execute([(int)$rr['log_id']]);
+                    $cleaned++;
+                }
+                $affected_pids[$pid] = true;
+            }
+            $check_orphan_pids = [$pid];
+        } else {
+            $stmt_ref = $conn->query("SELECT log_id, personnel_id FROM leave_credit_logs WHERE log_type = 'Manual Adjustment' AND remarks LIKE 'Refunded deleted %'");
+            $ref_rows = $stmt_ref ? $stmt_ref->fetchAll(PDO::FETCH_ASSOC) : [];
+            if (!empty($ref_rows)) {
+                $del_ref = $conn->prepare("DELETE FROM leave_credit_logs WHERE log_id = ?");
+                foreach ($ref_rows as $rr) {
+                    $del_ref->execute([(int)$rr['log_id']]);
+                    $affected_pids[(int)$rr['personnel_id']] = true;
+                    $cleaned++;
+                }
+            }
+            $check_orphan_pids = array_keys($affected_pids);
+        }
+
+        if (!empty($check_orphan_pids)) {
+            $stmt_lcl = $conn->prepare("SELECT log_id, remarks FROM leave_credit_logs WHERE personnel_id = ? AND (remarks LIKE 'Applied for %[Code:%' OR remarks LIKE 'Encoded %[Code:%')");
+            $stmt_chk_la = $conn->prepare("SELECT 1 FROM leave_applicants WHERE leave_code = ? LIMIT 1");
+            $del_orp = $conn->prepare("DELETE FROM leave_credit_logs WHERE log_id = ?");
+
+            foreach ($check_orphan_pids as $cpid) {
+                $stmt_lcl->execute([(int)$cpid]);
+                $lcl_rows = $stmt_lcl->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($lcl_rows as $lr) {
+                    if (preg_match('/\[Code:\s*([A-Za-z0-9\-]+)\]/i', (string)$lr['remarks'], $m)) {
+                        $code = trim($m[1]);
+                        if ($code !== '') {
+                            $stmt_chk_la->execute([$code]);
+                            if (!$stmt_chk_la->fetchColumn()) {
+                                $del_orp->execute([(int)$lr['log_id']]);
+                                $affected_pids[(int)$cpid] = true;
+                                $cleaned++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        foreach (array_keys($affected_pids) as $apid) {
+            if ($apid > 0) {
+                recalculatePersonnelLeaveBalances($conn, (int)$apid);
+            }
+        }
+    } catch (Exception $e) {
+        // Silently continue
+    }
+
+    return $cleaned;
+}
+
+/**
  * Automatically cleans up any duplicate Terminal Leave entries created by repeated auto-sync,
  * retaining only the primary/authentic Terminal Leave log entry with the highest deduction,
  * and accurately recalculating the running balance.
@@ -404,7 +726,6 @@ function cleanupDuplicateTerminalLeaveLogs($conn, $personnel_id)
                 return $deductB <=> $deductA; // Descending
             });
 
-            $primary = $rows[0];
             $duplicates = array_slice($rows, 1);
 
             foreach ($duplicates as $dup) {
@@ -415,28 +736,7 @@ function cleanupDuplicateTerminalLeaveLogs($conn, $personnel_id)
         }
 
         if ($deleted_any) {
-            // Recalculate balances in personnels table
-            $stmt2 = $conn->prepare("SELECT vl_amount, sl_amount, period, log_id FROM leave_credit_logs WHERE personnel_id = ?");
-            $stmt2->execute([$personnel_id]);
-            $all_logs = $stmt2->fetchAll(PDO::FETCH_ASSOC);
-            usort($all_logs, function ($a, $b) {
-                $tsA = strtotime(str_replace('-', '/', trim(explode(' - ', $a['period'] ?? '')[0])));
-                $tsB = strtotime(str_replace('-', '/', trim(explode(' - ', $b['period'] ?? '')[0])));
-                if (!$tsA) $tsA = 0;
-                if (!$tsB) $tsB = 0;
-                if ($tsA == $tsB) return $a['log_id'] <=> $b['log_id'];
-                return $tsA <=> $tsB;
-            });
-            $v_run = 0;
-            $s_run = 0;
-            foreach ($all_logs as $l) {
-                $v_run += (float)$l['vl_amount'];
-                if ($v_run < 0) $v_run = 0;
-                $s_run += (float)$l['sl_amount'];
-                if ($s_run < 0) $s_run = 0;
-            }
-            $upd = $conn->prepare("UPDATE personnels SET vl_balance = ?, sl_balance = ? WHERE personnel_id = ?");
-            $upd->execute([$v_run, $s_run, $personnel_id]);
+            recalculatePersonnelLeaveBalances($conn, (int)$personnel_id);
         }
     } catch (Exception $e) {
         // Silently continue
@@ -453,6 +753,11 @@ function syncPersonnelUnloggedLeaves($conn, $personnel_id)
     }
 
     try {
+        $personnel_id = (int)$personnel_id;
+
+        // Clean up any erroneous 'Refunded deleted ...' manual adjustments & orphaned deleted leave logs
+        cleanupErroneousLeaveRefundLogs($conn, $personnel_id);
+
         // Automatically prune any duplicate Terminal Leave logs first
         cleanupDuplicateTerminalLeaveLogs($conn, $personnel_id);
 
@@ -472,6 +777,23 @@ function syncPersonnelUnloggedLeaves($conn, $personnel_id)
         foreach ($apps as $app) {
             if (syncLeaveApplicantToCreditLogs($conn, $app)) {
                 $synced++;
+            }
+        }
+
+        if ($synced > 0) {
+            recalculatePersonnelLeaveBalances($conn, $personnel_id);
+        } else {
+            // Repair negative cached balances if leave_credit_logs exist
+            $chk_neg = $conn->prepare("SELECT vl_balance, sl_balance FROM personnels WHERE personnel_id = ?");
+            $chk_neg->execute([$personnel_id]);
+            if ($neg_row = $chk_neg->fetch(PDO::FETCH_ASSOC)) {
+                if ((float)$neg_row['vl_balance'] < 0 || (float)$neg_row['sl_balance'] < 0) {
+                    $chk_cnt = $conn->prepare("SELECT COUNT(*) FROM leave_credit_logs WHERE personnel_id = ?");
+                    $chk_cnt->execute([$personnel_id]);
+                    if ((int)$chk_cnt->fetchColumn() > 0) {
+                        recalculatePersonnelLeaveBalances($conn, $personnel_id);
+                    }
+                }
             }
         }
         return $synced;

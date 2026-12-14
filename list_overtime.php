@@ -6,7 +6,7 @@ if (empty($_SESSION['overtime_csrf'])) $_SESSION['overtime_csrf'] = bin2hex(rand
 ?>
 <body>
   <?php include('menu_sidebar.php'); ?>
-  <div class="page">
+  <div class="page hr-module hr-requests">
     <?php include('navbar_header.php'); ?>
     <section class="mt-30px mb-30px">
       <div class="container-fluid">
@@ -14,29 +14,21 @@ if (empty($_SESSION['overtime_csrf'])) $_SESSION['overtime_csrf'] = bin2hex(rand
           <div class="col-lg-12 col-md-12">
             <div class="card updates recent-updated">
               <div class="card-header d-flex justify-content-between align-items-center">
-                <h4>OVERTIME REQUESTS BULLETIN</h4>
-                <a data-toggle="modal" data-target="#addOvertime" class="btn btn-sm btn-primary" style="color: white; font-weight: bold; cursor: pointer;">
-                  <i class="fa fa-plus"></i> Add Overtime Request
+                <h4>Overtime requests</h4>
+                <a data-toggle="modal" data-target="#addOvertime" class="btn btn-sm btn-primary" href="#addOvertime">
+                  <i class="fa fa-plus"></i> Add request
                 </a>
               </div>
               <div class="card-body">
-                <form method="POST" action="list_overtime.php?cw=list_overtime" style="margin-bottom: 20px;">
-    <div class="row">
-        <div class="col-md-4">
-            <label>Date From</label>
-            <input type="date" name="date_from" class="form-control" value="<?php echo isset($_POST['date_from']) ? $_POST['date_from'] : date('Y-m-01'); ?>">
-        </div>
-        <div class="col-md-4">
-            <label>Date To</label>
-            <input type="date" name="date_to" class="form-control" value="<?php echo isset($_POST['date_to']) ? $_POST['date_to'] : date('Y-m-t'); ?>">
-        </div>
-        <div class="col-md-4">
-            <label>&nbsp;</label><br>
-            <button type="submit" name="filter_ot" class="btn btn-primary"><i class="fa fa-filter"></i> Filter</button>
-            <a href="list_overtime.php?cw=list_overtime" class="btn btn-secondary">Reset</a> <button type="submit" formtarget="_blank" formaction="print_overtime_report.php" class="btn btn-info"><i class="fa fa-print"></i> Print</button>
-        </div>
-    </div>
-</form>
+                <form method="POST" action="list_overtime.php?cw=list_overtime" class="record-filters">
+                  <label>From<input type="date" name="date_from" class="form-control" value="<?php echo htmlspecialchars((string)($_POST['date_from'] ?? date('Y-m-01')), ENT_QUOTES, 'UTF-8'); ?>"></label>
+                  <label>To<input type="date" name="date_to" class="form-control" value="<?php echo htmlspecialchars((string)($_POST['date_to'] ?? date('Y-m-t')), ENT_QUOTES, 'UTF-8'); ?>"></label>
+                  <div class="filter-actions">
+                    <button type="submit" name="filter_ot" class="btn btn-primary"><i class="fa fa-filter"></i> Filter</button>
+                    <a href="list_overtime.php?cw=list_overtime" class="btn btn-secondary">Reset</a>
+                    <button type="submit" formtarget="_blank" formaction="print_overtime_report.php" class="btn btn-info"><i class="fa fa-print"></i> Print</button>
+                  </div>
+                </form>
 <div class="table-responsive">
                   <table id="example" class="table table-striped table-hover table-bordered">
                     <thead>

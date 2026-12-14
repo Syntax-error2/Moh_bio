@@ -120,7 +120,7 @@
                 <?php } ?>
                 <div class="page-statistics d-flex justify-content-between">
                 
-                <div class="page-statistics-left"><a href="printPersonnelEmpStatusDataSummary.php" target="_blank" title="Print personnels apppointment summary..." style="text-decoration-line: none;"><small><small><i class="fa fa-print"></i></small> Total</small></a></div>
+                <div class="page-statistics-left"><a href="../printPersonnelEmpStatusDataSummary.php" target="_blank" title="Print personnels apppointment summary..." style="text-decoration-line: none;"><small><small><i class="fa fa-print"></i></small> Total</small></a></div>
               
                 <div class="page-statistics-right"><strong> <?php echo $empStatTotalCtr; ?></strong></div>
                 </div>
@@ -147,7 +147,7 @@
                 while ($empStat_row = $empStat_query->fetch()) 
                 { ?>
                 <div class="page-statistics d-flex justify-content-between">
-                <div class="page-statistics-left"><a href="printPersonnelEmpStatusDataSeparated.php?empStat_id=<?php echo $empStat_row['empStat_id']; ?>" target="_blank" title="Print list of <?php echo $empStat_row['emp_stat_name']; ?> personnels..." style="text-decoration-line: none; color: red;"><small><small><i class="fa fa-print"></i></small> <?php echo $empStat_row['emp_stat_name']; ?></small></a></div>
+                <div class="page-statistics-left"><a href="../printPersonnelEmpStatusDataSeparated.php?empStat_id=<?php echo $empStat_row['empStat_id']; ?>" target="_blank" title="Print list of <?php echo $empStat_row['emp_stat_name']; ?> personnels..." style="text-decoration-line: none; color: red;"><small><small><i class="fa fa-print"></i></small> <?php echo $empStat_row['emp_stat_name']; ?></small></a></div>
                 
                 <?php
                 $empStatCtr_query = $conn->query("SELECT * FROM personnels WHERE empStat_id='$empStat_row[empStat_id]'") ;
@@ -159,7 +159,7 @@
                 <?php } ?>
                 <div class="page-statistics d-flex justify-content-between">
                 
-                <div class="page-statistics-left"><a href="printPersonnelEmpStatusDataSummarySeparated.php" target="_blank" title="Print personnels apppointment summary..." style="text-decoration-line: none; color: red;"><small><small><i class="fa fa-print"></i></small> Total</small></a></div>
+                <div class="page-statistics-left"><a href="../printPersonnelEmpStatusDataSummarySeparated.php" target="_blank" title="Print personnels apppointment summary..." style="text-decoration-line: none; color: red;"><small><small><i class="fa fa-print"></i></small> Total</small></a></div>
               
                 <div class="page-statistics-right"><strong> <?php echo $empStatTotalCtr; ?></strong></div>
                 </div>

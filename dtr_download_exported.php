@@ -1,21 +1,19 @@
 <?php
-include('session.php');
-include('dbcon.php');
-require_once('dtr_sync_lib.php');
+require_once __DIR__ . '/dbcon.php';
+require_once __DIR__ . '/admin_access.php';
+requireHrisAdministrator($conn);
+require_once __DIR__ . '/dtr_sync_lib.php';
 
-if (!isset($_SESSION['id']) && !isset($_SESSION['username'])) {
-    http_response_code(403);
-    die("Access denied. Please log in first.");
+$file = $_GET['file'] ?? '';
+if (!is_string($file) || !preg_match('/\A[A-Za-z0-9_.-]+\.dtr\z/i', $file)) {
+    http_response_code(400);
+    exit('Select a valid DTR package.');
 }
 
-$file = isset($_GET['file']) ? basename($_GET['file']) : '';
-if (empty($file)) {
-    die("No file specified.");
-}
-
-$targetPath = DTR_EXPORTS_DIR . DIRECTORY_SEPARATOR . $file;
-if (!file_exists($targetPath)) {
-    die("File not found.");
+$targetPath = realpath(DTR_EXPORTS_DIR . DIRECTORY_SEPARATOR . $file);
+if ($targetPath === false || dirname($targetPath) !== realpath(DTR_EXPORTS_DIR) || !is_file($targetPath)) {
+    http_response_code(404);
+    exit('File not found.');
 }
 
 header('Content-Type: application/octet-stream');
