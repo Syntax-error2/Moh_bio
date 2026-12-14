@@ -1,5 +1,5 @@
     <!-- Side Navbar -->
-    <link rel="stylesheet" media="screen" href="../css/civic-shell.css?v=3">
+    <link rel="stylesheet" media="screen" href="../css/civic-shell.css?v=4">
     <link rel="stylesheet" media="screen" href="../css/hr-modules.css?v=1">
     <nav id="civic-navigation" class="side-navbar civic-sidebar" aria-label="Main navigation">
       <div class="side-navbar-wrapper">

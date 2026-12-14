@@ -1,7 +1,7 @@
     <!-- Side Navbar -->
-    <link rel="stylesheet" media="screen" href="css/civic-shell.css?v=3">
+    <link rel="stylesheet" media="screen" href="css/civic-shell.css?v=4">
     <link rel="stylesheet" media="screen" href="css/hr-modules.css?v=1">
-    <link rel="stylesheet" media="screen" href="css/hr-workspace.css?v=3">
+    <link rel="stylesheet" media="screen" href="css/hr-workspace.css?v=4">
     <nav id="civic-navigation" class="side-navbar civic-sidebar" aria-label="Main navigation">
       <div class="side-navbar-wrapper">
         <button class="civic-close d-print-none" type="button" aria-label="Close navigation"><i class="fa fa-times" aria-hidden="true"></i></button>

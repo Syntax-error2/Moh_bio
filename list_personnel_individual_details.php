@@ -72,59 +72,7 @@
         </div>
       </div>
  
-          <!-- SUB-MENU -->
-          <div class="">
-            <ul class="nav nav-pills breadcrumb p-2 pl-4">
-              
-              <li class="nav-item pl-2">
-                <a class="nav-link disabled text-bold" aria-disabled="true">PERSONNELS</a>
-              </li>
-              
-              <li class="nav-item dropdown">
-                <a id="dash-x-menu" rel="nofollow" data-target="#" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link active language dropdown-toggle">Profile</a>
-                <ul aria-labelledby="dash-x-menu" class="dropdown-menu p-0">
-                  <li><a class="dropdown-item active" href="list_personnel_individual_details.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Personnel Data</a></li>
-                  <li><a class="dropdown-item" href="list_personnel_individual_details_EB.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Educational Background</a></li>
-                  <li><a class="dropdown-item" href="list_personnel_individual_details_SA.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Seminars Attended</a></li>
-                </ul>
-              </li>
-              
-              <li class="nav-item dropdown">
-                <a id="dash-x-menu" rel="nofollow" data-target="#" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link language dropdown-toggle">Leave Management</a>
-                <ul aria-labelledby="dash-x-menu" class="dropdown-menu p-0">
-                  <li><a class="dropdown-item" href="leave_application.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Leave Applications</a></li>
-                  <li><a class="dropdown-item" href="list_personnel_individual_details_LC.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Leave Credits Ledger</a></li>
-                  <li><a class="dropdown-item" href="leave_card.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Leave Card</a></li>
-                </ul>
-              </li>
-              
-              <li class="nav-item">
-                <a class="nav-link" aria-current="page" href="list_personnel_individual_details_SR.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Service Record</a>
-              </li>
-
-              <li class="nav-item">
-                <a class="nav-link" aria-current="page" href="list_personnel_individual_details_files.php?dept=<?php echo urlencode($dept_id); ?>&personnel_id=<?php echo urlencode($personnel_id); ?>">Files</a>
-              </li>
-
-              <?php if ($session_access !== 'User') { ?>
-              <li class="nav-item dropdown">
-                <a id="dash-x-menu" rel="nofollow" data-target="#" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="nav-link language dropdown-toggle">Quick Options</a>
-                <ul aria-labelledby="dash-x-menu" class="dropdown-menu p-0">
-                  <li><a class="dropdown-item" data-toggle="modal" data-target="#encodeDL<?php echo $staff_row['RFTag_id']; ?>" href="#">Encode Daily Log</a></li>
-                  <li><a class="dropdown-item" data-toggle="modal" data-target="#restDaySetup<?php echo $staff_row['RFTag_id']; ?>" href="#">Set Rest Day</a></li>
-
-                  <li><a class="dropdown-item" data-toggle="modal" data-target="#print_monthly_attendance_csf48<?php echo $personnel_id; ?>" href="#">CS Form 48</a></li>
-                  <li><a class="dropdown-item" data-toggle="modal" data-target="#print_monthly_attendance<?php echo $personnel_id; ?>" href="#">Detailed DTR</a></li>
-                  <li><a class="dropdown-item" data-toggle="modal" data-target="#print_monthly_LV<?php echo $personnel_id; ?>" href="#">Log Validation</a></li>
-
-                </ul>
-              </li>
-              <?php } ?>
-              
-            </ul>
-             
-          </div>
-          <!-- END SUB-MENU -->
+          <?php require __DIR__ . '/personnel_navigation.php'; ?>
       
       
       

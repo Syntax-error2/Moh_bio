@@ -8,7 +8,7 @@
     --muted: #566a62;
     --line: #dee2e6;
     --mist: #f4f7fa;
-    --selected: #33b35a;
+    --pine-hover: #185d2c;
     --rail: 252px;
     --compact: 108px;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -62,8 +62,8 @@ nav.civic-sidebar li a[aria-expanded="true"] {
 }
 nav.civic-sidebar li.active > a { color: white; background: #444; }
 nav.civic-sidebar li > a[aria-current="page"] {
-    background: var(--selected) !important;
-    color: #102215;
+    background: var(--pine) !important;
+    color: white;
     font-weight: 700;
 }
 nav.civic-sidebar .badge-warning {
@@ -202,16 +202,59 @@ nav.civic-sidebar a:focus-visible,
 
 /* Shared content defaults. Keep status colors and individual module layouts. */
 .civic-sidebar ~ .page :is(table, table.display, .btn, .form-control, .dropdown-menu) { font-family: inherit; }
-.civic-sidebar ~ .page .btn-primary,
-.civic-sidebar ~ .page table.display thead th {
-    color: #102215;
-    background-color: #33b35a;
-    border-color: #33b35a;
-    font-weight: 700;
+/* Filled controls and current pages use the same foreground and background. */
+.civic-sidebar ~ .page :is(.btn-primary, .btn-success),
+.civic-sidebar ~ .page table.display thead th,
+.civic-sidebar ~ .page .page-item.active .page-link {
+    background-color: var(--pine);
+    border-color: var(--pine);
+    color: white;
+    font-weight: 600;
 }
-.civic-sidebar ~ .page .btn-primary:is(:hover,:focus,:active) { background-color: #207739; border-color: #207739; color: white; }
-.civic-sidebar ~ .page .btn-outline-primary { color: var(--pine); border-color: var(--pine); }
-.civic-sidebar ~ .page .btn-outline-primary:is(:hover,:active,.active) { background-color: var(--pine); color: white; }
+.civic-sidebar ~ .page :is(.btn-outline-primary, .btn-outline-success) {
+    color: var(--pine);
+    border-color: var(--pine);
+}
+.civic-sidebar ~ .page .btn:is(.btn-primary, .btn-success, .btn-outline-primary, .btn-outline-success):is(:hover, :active, .active, [aria-expanded="true"]) {
+    background-color: var(--pine-hover);
+    border-color: var(--pine-hover);
+    color: white;
+}
+.civic-sidebar ~ .page .personnel-nav {
+    gap: 4px;
+    padding: 8px clamp(12px, 3vw, 48px);
+    background: white;
+    border-bottom: 1px solid var(--line);
+}
+.civic-sidebar ~ .page .personnel-nav .nav-link {
+    background: transparent;
+    border: 0;
+    color: var(--pine);
+    font: inherit;
+    padding: 10px 12px;
+}
+.civic-sidebar ~ .page .personnel-nav .dropdown-item {
+    color: var(--pine);
+    padding: 10px 16px;
+}
+.civic-sidebar ~ .page .personnel-nav :is(.nav-link, .dropdown-item):is(:hover, :focus) {
+    background-color: #e8f3eb;
+    color: var(--pine-hover);
+}
+.civic-sidebar ~ .page .nav-pills .nav-link:is(.active, [aria-expanded="true"]),
+.civic-sidebar ~ .page .dropdown-menu .dropdown-item:is(.active, :active, [aria-current="page"]) {
+    color: white;
+    background-color: var(--pine);
+    font-weight: 600;
+}
+.civic-sidebar ~ .page :is(.nav-link, .dropdown-item, .btn):focus-visible {
+    outline: 2px solid #143622;
+    outline-offset: 2px;
+}
+@media (max-width: 575px) {
+    .civic-sidebar ~ .page .personnel-nav .nav-link { padding: 10px 8px; min-height: 44px; }
+    .civic-sidebar ~ .page .personnel-nav .dropdown-item { min-height: 44px; }
+}
 .civic-sidebar ~ .page .breadcrumb { margin: 0; background: transparent; }
 .civic-sidebar ~ .page .breadcrumb a { color: var(--pine); }
 .civic-sidebar ~ .page .breadcrumb li:first-child { color: #495057 !important; }

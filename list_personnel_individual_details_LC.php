@@ -67,6 +67,10 @@
       
       
       <!-- SHS Programs section Section -->
+      <?php
+      $has_leave_credits = personnelHasLeaveCredits($conn, $staff_row);
+      require __DIR__ . '/personnel_navigation.php';
+      ?>
       <section class="mt-30px mb-30px">
         <div class="container-fluid">
           <div class="row">
@@ -112,36 +116,7 @@
                 <div id="updates-boxKinder" role="tabpanel" class="collapse show">
                 
                 <div class="col-lg-12" style="margin-top: 12px;">
-                          <!--Reports Buttons-->
-
-                            <a title="Encode log..." style="color: black !important; margin-top: 3px;" data-toggle="modal" data-target="#encodeDL<?php echo $staff_row['RFTag_id']; ?>" href="#" class="btn btn-warning btn-sm"><i class="fa fa-clock-o"></i> ENCODE DAILY LOG</a> 
-                
-                            <a title="Rest day settings..." style="color: black !important; margin-top: 3px;" data-toggle="modal" data-target="#restDaySetup<?php echo $staff_row['RFTag_id']; ?>" href="#" class="btn btn-info btn-sm"><i class="fa fa-heartbeat"></i> SET REST DAY</a> 
-                
-                            <!-- REPORTS -->
-                            <button data-toggle="dropdown" type="button" class="btn btn-outline-primary dropdown-toggle btn-sm" style="margin-top: 3px;"><i class="fa fa-print"></i>  REPORTS <i class="caret"></i></button>
-                            
-                            <div class="dropdown-menu">
-                            
-                            <a title="Print Civil Service Form 48..." data-toggle="modal" data-target="#print_monthly_attendance_csf48<?php echo $staff_row['RFTag_id']; ?>" href="#" class="dropdown-item"><i class="fa fa-print"></i> CSForm 48</a>
-                            <a title="Print detailed DTR..." data-toggle="modal" data-target="#print_monthly_attendance<?php echo $staff_row['RFTag_id']; ?>" href="#" class="dropdown-item"><i class="fa fa-print"></i> Detailed DTR <small>(Monthly)</small></a>
-                            <a title="Print Log Validations history..." data-toggle="modal" data-target="#print_monthly_LV<?php echo $staff_row['RFTag_id']; ?>" href="#" class="dropdown-item"><i class="fa fa-image"></i> Log Validation History <small>(Monthly)</small></a>
-                            <!--a title="Print DTR notes history..." data-toggle="modal" data-target="#print_monthly_DTRNotes<?php echo $staff_row['RFTag_id']; ?>" href="#" class="dropdown-item"><i class="fa fa-list"></i> DTR Notes History <small>(Monthly)</small></a>
-                            <a title="Print detailed DTR..." data-toggle="modal" data-target="#print_DTRSummary<?php echo $staff_row['RFTag_id']; ?>" href="#" class="dropdown-item"><i class="fa fa-list"></i> DTR Summary <small>(Yearly)</small></a-->
-                           
-                             
-                            </div>
-                            <!-- END REPORTS -->
-                </div>
-                
-                <div class="col-lg-12" style="margin-top: 12px;">
-                <a class="btn btn-outline-primary" href="list_personnel_individual_details.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> PERSONAL INFORMATION</a>
-                <a class="btn btn-outline-primary" href="list_personnel_individual_details_EB.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> EDUCATIONAL BACKGROUND</a>
-                <a class="btn btn-outline-primary" href="list_personnel_individual_details_SA.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> SEMINARS ATTENDED</a>                  <a class="btn btn-outline-primary" href="list_personnel_individual_details_SR.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> SERVICE RECORD</a>
-                  <?php
-                  $has_leave_credits = personnelHasLeaveCredits($conn, $staff_row);
-                  if($has_leave_credits) { ?>
-                    <a class="btn btn-primary" style="color: white; font-weight: bold;" href="list_personnel_individual_details_LC.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>"> LEAVE CREDITS</a>
+                  <?php if ($has_leave_credits) { ?>
                     <a href="javascript:void(0);" id="btnOpenCertModal" class="btn btn-info" style="color: white; margin-left: 2px;" title="Leave Credit Certification" data-toggle="modal" data-target="#certModal" onclick="$('#certModal').modal('show'); return false;"><i class="fa fa-certificate"></i></a>
                   <?php } ?>
                 <a class="btn btn-info" style="color: white;" title="Print personnel data sheet..." href="printPersonnelDataSheet_detailed.php?dept=<?php echo $_GET['dept']; ?>&personnel_id=<?php echo $_GET['personnel_id']; ?>&pDataReportType=PERSONAL INFORMATION" target="_blank"><i class="fa fa-print"></i></a>
