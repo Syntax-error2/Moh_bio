@@ -75,31 +75,8 @@
                     <tr>
                     <td style="background-color: white;  border: none;">
                     
-                        <div class="dropdown" style="margin-left: 8px;"><a href="printReports.php" class="dropbtn" style="color: white;">ATTENDANCE REPORTS</a></div>
-                        
-                        <div class="dropdown" style="margin-left: 8px;">
-                        
-                          <button class="dropbtn">PERSONNEL REPORTS</button>
-                          
-                          <div class="dropdown-content">
-                            <a href="printReports_byAge.php?crw=AGE">Age with Date of Birth</a>
-                            <a href="printReports_byEduc.php?crw=EDUCATION">Educational Attainment</a>
-                            <a href="printReports_bySeminar.php?crw=SEMINAR">Seminars Attended</a>
-                            <a href="printReports_byService.php?crw=SERVICE">Date Hired with No. of Years</a>
-                          </div>
-                          
-                        </div>
-                        
-                        <div class="dropdown" style="margin-left: 8px;">
-                        
-                          <button class="dropbtn">COMPANY REPORTS</button>
-                          
-                          <div class="dropdown-content">
-                            <a href="#">Calendar</a>
-                          </div>
-                          
-                        </div>
-                        
+                        <link rel="stylesheet" href="css/personnel-reports.css?v=1">
+                        <?php include __DIR__ . '/lib/report_links.php'; ?>
                     </td>
                     </tr>
                     
@@ -164,7 +141,7 @@
                           <tbody> 
                                 <?php
                                 try {
-                                    $printSeminarData_query = $conn->prepare("SELECT personnel_id, seminar_title, seminar_desc, seminar_venue, event_date FROM personnel_seminars WHERE event_date BETWEEN :dateFrom AND :dateTo ORDER BY ps_id ASC");
+                                    $printSeminarData_query = $conn->prepare("SELECT personnel_id, seminar_title, seminar_desc, seminar_venue, event_date FROM personnel_seminars WHERE STR_TO_DATE(event_date, IF(event_date LIKE '%/%', '%m/%d/%Y', '%Y-%m-%d')) BETWEEN :dateFrom AND :dateTo ORDER BY ps_id ASC");
                                     $printSeminarData_query->execute([':dateFrom' => $dateFrom, ':dateTo' => $dateTo]);
                                     
                                     while($printSD_row=$printSeminarData_query->fetch()){  

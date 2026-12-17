@@ -17,28 +17,6 @@
        $empStat_id = (int)$_POST['empStat_id'];
    }
    
-   // Update ages in database efficiently
-   try {
-       // Update ages for all personnel with valid birthdates
-       $update_age_query = $conn->prepare("
-           UPDATE personnels 
-           SET age = TIMESTAMPDIFF(YEAR, 
-               STR_TO_DATE(CONCAT(bdYYYY, '-', bdMM, '-', bdDD), '%Y-%m-%d'), 
-               CURDATE()
-           ) - (DATE_FORMAT(CURDATE(), '%m%d') < DATE_FORMAT(STR_TO_DATE(CONCAT(bdYYYY, '-', bdMM, '-', bdDD), '%Y-%m-%d'), '%m%d'))
-           WHERE bdYYYY IS NOT NULL 
-           AND bdYYYY != '' 
-           AND bdMM IS NOT NULL 
-           AND bdMM != '' 
-           AND bdDD IS NOT NULL 
-           AND bdDD != ''
-           AND TIMESTAMPDIFF(YEAR, STR_TO_DATE(CONCAT(bdYYYY, '-', bdMM, '-', bdDD), '%Y-%m-%d'), CURDATE()) < 80
-       ");
-       $update_age_query->execute();
-   } catch (PDOException $e) {
-       error_log("Error updating ages: " . $e->getMessage());
-   }
-   
    ?>
   
   <body>
@@ -85,31 +63,8 @@
                     <tr>
                     <td style="background-color: white;  border: none;">
                     
-                        <div class="dropdown" style="margin-left: 8px;"><a href="printReports.php" class="dropbtn" style="color: white;">ATTENDANCE REPORTS</a></div>
-                        
-                        <div class="dropdown" style="margin-left: 8px;">
-                        
-                          <button class="dropbtn">PERSONNEL REPORTS</button>
-                          
-                          <div class="dropdown-content">
-                            <a href="printReports_byAge.php?crw=AGE">Age with Date of Birth</a>
-                            <a href="printReports_byEduc.php?crw=EDUCATION">Educational Attainment</a>
-                            <a href="printReports_bySeminar.php?crw=SEMINAR">Seminars Attended</a>
-                            <a href="printReports_byService.php?crw=SERVICE">Date Hired with No. of Years</a>
-                          </div>
-                          
-                        </div>
-                        
-                        <div class="dropdown" style="margin-left: 8px;">
-                        
-                          <button class="dropbtn">COMPANY REPORTS</button>
-                          
-                          <div class="dropdown-content">
-                            <a href="#">Calendar</a>
-                          </div>
-                          
-                        </div>
-                        
+                        <link rel="stylesheet" href="css/personnel-reports.css?v=1">
+                        <?php include __DIR__ . '/lib/report_links.php'; ?>
                     </td>
                     </tr>
                     
@@ -262,7 +217,7 @@
                               p.fname, 
                               p.mname, 
                               p.suffix, 
-                              p.age, 
+                              p.report_age AS age,
                               p.do_id, 
                               p.des_id, 
                               p.empStat_id, 
@@ -272,11 +227,11 @@
                               p.sex,
                               d.des_name,
                               o.dept_office_name
-                          FROM personnels p
+                          FROM (SELECT personnels.*, COALESCE(TIMESTAMPDIFF(YEAR, STR_TO_DATE(CONCAT(bdYYYY,'-',bdMM,'-',bdDD), '%Y-%m-%d'), CURDATE()), age) AS report_age FROM personnels) p
                           LEFT JOIN designation d ON p.des_id = d.des_id
                           LEFT JOIN dept_offices o ON p.do_id = o.do_id
-                          WHERE p.age BETWEEN :ageFrom AND :ageTo
-                          AND (p.separation_date = '' OR p.separation_date = '  /  /    ')";
+                          WHERE p.report_age BETWEEN :ageFrom AND :ageTo
+                          AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ')";
                           
                           $params = [
                               ':ageFrom' => $ageFrom,
@@ -288,7 +243,7 @@
                               $params[':empStat_id'] = $empStat_id;
                           }
                           
-                          $sql .= " ORDER BY p.age, p.lname, p.fname ASC";
+                          $sql .= " ORDER BY p.report_age, p.lname, p.fname ASC";
                           
                           $printDataAge_query = $conn->prepare($sql);
                           $printDataAge_query->execute($params);

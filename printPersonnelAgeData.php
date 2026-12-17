@@ -52,19 +52,19 @@ function generatePersonnelTable($conn, $sex, $ageFrom, $ageTo, $empStat_id, $tit
             p.fname, 
             p.mname, 
             p.suffix, 
-            p.age, 
+            p.report_age AS age,
             p.bdMM, 
             p.bdDD, 
             p.bdYYYY,
             d.des_name,
             o.dept_office_name,
             e.emp_stat_name
-        FROM personnels p
+        FROM (SELECT personnels.*, COALESCE(TIMESTAMPDIFF(YEAR, STR_TO_DATE(CONCAT(bdYYYY,'-',bdMM,'-',bdDD), '%Y-%m-%d'), CURDATE()), age) AS report_age FROM personnels) p
         LEFT JOIN designation d ON p.des_id = d.des_id
         LEFT JOIN dept_offices o ON p.do_id = o.do_id
         LEFT JOIN emp_status e ON p.empStat_id = e.empStat_id
-        WHERE p.age BETWEEN :ageFrom AND :ageTo
-        AND (p.separation_date = '' OR p.separation_date = '  /  /    ')";
+        WHERE p.report_age BETWEEN :ageFrom AND :ageTo
+        AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ')";
         
         $params = [
             ':ageFrom' => $ageFrom,
@@ -83,7 +83,7 @@ function generatePersonnelTable($conn, $sex, $ageFrom, $ageTo, $empStat_id, $tit
             $params[':empStat_id'] = $empStat_id;
         }
         
-        $sql .= " ORDER BY p.age, p.lname, p.fname ASC";
+        $sql .= " ORDER BY p.report_age, p.lname, p.fname ASC";
         
         $query = $conn->prepare($sql);
         $query->execute($params);

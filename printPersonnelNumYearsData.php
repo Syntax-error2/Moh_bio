@@ -51,16 +51,16 @@ function generateServiceTable($conn, $sex, $yearsFrom, $yearsTo, $empStat_id, $t
             p.mname, 
             p.suffix, 
             p.appointment_date, 
-            p.num_of_yrs,
+            p.report_num_of_yrs AS num_of_yrs,
             d.des_name,
             o.dept_office_name,
             e.emp_stat_name
-        FROM personnels p
+        FROM (SELECT personnels.*, COALESCE(TIMESTAMPDIFF(YEAR, STR_TO_DATE(appointment_date, IF(appointment_date LIKE '%/%', '%m/%d/%Y', '%Y-%m-%d')), CURDATE()), num_of_yrs) AS report_num_of_yrs FROM personnels) p
         LEFT JOIN designation d ON p.des_id = d.des_id
         LEFT JOIN dept_offices o ON p.do_id = o.do_id
         LEFT JOIN emp_status e ON p.empStat_id = e.empStat_id
-        WHERE p.num_of_yrs BETWEEN :yearsFrom AND :yearsTo
-        AND (p.separation_date = '' OR p.separation_date = '  /  /    ')";
+        WHERE p.report_num_of_yrs BETWEEN :yearsFrom AND :yearsTo
+        AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ')";
         
         $params = [
             ':yearsFrom' => $yearsFrom,
@@ -79,7 +79,7 @@ function generateServiceTable($conn, $sex, $yearsFrom, $yearsTo, $empStat_id, $t
             $params[':empStat_id'] = $empStat_id;
         }
         
-        $sql .= " ORDER BY p.num_of_yrs DESC, p.lname, p.fname ASC";
+        $sql .= " ORDER BY p.report_num_of_yrs DESC, p.lname, p.fname ASC";
         
         $query = $conn->prepare($sql);
         $query->execute($params);

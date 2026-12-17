@@ -18,38 +18,7 @@
         $empStat_id = 0;
     }
     
-    // Update num_of_yrs for all personnel (optimized with prepared statements)
-    try {
-        // First, get all personnel with valid appointment dates
-        $update_query = $conn->prepare("SELECT personnel_id, appointment_date FROM personnels WHERE appointment_date != '' AND appointment_date != '  /  /    '");
-        $update_query->execute();
-        
-        $update_stmt = $conn->prepare("UPDATE personnels SET num_of_yrs = :num_of_yrs WHERE personnel_id = :personnel_id");
-        
-        while($row = $update_query->fetch()) {
-            $appointmentDate = $row['appointment_date'];
-            
-            // Parse appointment date (MM/DD/YYYY format)
-            $dateParts = explode("/", $appointmentDate);
-            if(count($dateParts) == 3 && checkdate($dateParts[0], $dateParts[1], $dateParts[2])) {
-                // Calculate years of service
-                $num_of_yrs = (date("md", mktime(0, 0, 0, $dateParts[0], $dateParts[1], $dateParts[2])) > date("md")
-                    ? ((date("Y") - $dateParts[2]) - 1)
-                    : (date("Y") - $dateParts[2]));
-                
-                if($num_of_yrs >= 0 && $num_of_yrs < 100) {
-                    $update_stmt->execute([
-                        ':num_of_yrs' => $num_of_yrs,
-                        ':personnel_id' => $row['personnel_id']
-                    ]);
-                }
-            }
-        }
-    } catch (PDOException $e) {
-        error_log("Error updating years of service: " . $e->getMessage());
-    }
-    
-   ?>
+    ?>
   
   <body>
   
@@ -95,31 +64,8 @@
                     <tr>
                     <td style="background-color: white;  border: none;">
                     
-                        <div class="dropdown" style="margin-left: 8px;"><a href="printReports.php" class="dropbtn" style="color: white;">ATTENDANCE REPORTS</a></div>
-                        
-                        <div class="dropdown" style="margin-left: 8px;">
-                        
-                          <button class="dropbtn">PERSONNEL REPORTS</button>
-                          
-                          <div class="dropdown-content">
-                            <a href="printReports_byAge.php?crw=AGE">Age with Date of Birth</a>
-                            <a href="printReports_byEduc.php?crw=EDUCATION">Educational Attainment</a>
-                            <a href="printReports_bySeminar.php?crw=SEMINAR">Seminars Attended</a>
-                            <a href="printReports_byService.php?crw=SERVICE">Date Hired with No. of Years</a>
-                          </div>
-                          
-                        </div>
-                        
-                        <div class="dropdown" style="margin-left: 8px;">
-                        
-                          <button class="dropbtn">COMPANY REPORTS</button>
-                          
-                          <div class="dropdown-content">
-                            <a href="#">Calendar</a>
-                          </div>
-                          
-                        </div>
-                        
+                        <link rel="stylesheet" href="css/personnel-reports.css?v=1">
+                        <?php include __DIR__ . '/lib/report_links.php'; ?>
                     </td>
                     </tr>
                     
@@ -243,15 +189,15 @@
                                       p.mname, 
                                       p.suffix, 
                                       p.appointment_date, 
-                                      p.num_of_yrs,
+                                      p.report_num_of_yrs AS num_of_yrs,
                                       p.do_id,
                                       d.des_name,
                                       o.dept_office_name
-                                  FROM personnels p
+                                  FROM (SELECT personnels.*, COALESCE(TIMESTAMPDIFF(YEAR, STR_TO_DATE(appointment_date, IF(appointment_date LIKE '%/%', '%m/%d/%Y', '%Y-%m-%d')), CURDATE()), num_of_yrs) AS report_num_of_yrs FROM personnels) p
                                   LEFT JOIN designation d ON p.des_id = d.des_id
                                   LEFT JOIN dept_offices o ON p.do_id = o.do_id
-                                  WHERE p.num_of_yrs BETWEEN :yearsFrom AND :yearsTo
-                                  AND (p.separation_date = '' OR p.separation_date = '  /  /    ')";
+                                  WHERE p.report_num_of_yrs BETWEEN :yearsFrom AND :yearsTo
+                                  AND (p.separation_date IS NULL OR p.separation_date = '' OR p.separation_date = '  /  /    ')";
                           
                           $params = [
                               ':yearsFrom' => $yearsFrom,

@@ -1,145 +1,29 @@
-
-
-
-<?php if(isset($_POST['print_monthly_dtr'])){ 
-    
-if($_POST['doc_type']==="CS Form 48"){
-    
-if($_POST['do_id']==="print_all"){
-
-?>
-<script>
-    
-    window.open('print_monthly_preview_csf48_all.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
 <?php
-
-}else{
-
-?>
-<script>
-    
-    window.open('print_monthly_preview_csf48_2.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
-<?php
-
+if (isset($_POST['print_monthly_dtr'])) {
+    $routes = [
+        'CS Form 48 (1-15)' => ['csf48_1_15_2', 'csf48_1_15_all'],
+        'CS Form 48 (16-31)' => ['csf48_16_31_2', 'csf48_16_31_all'],
+        'CS Form 48' => ['csf48_2', 'csf48_all'],
+        'Detailed DTR' => ['2', 'all'],
+        'Log Validation History' => ['LogValidation_2', 'LogValidation_all'],
+    ];
+    $type = $_POST['doc_type'] ?? null;
+    $month = $_POST['dateFrom'] ?? null;
+    $office = $_POST['do_id'] ?? null;
+    $all = $office === 'print_all';
+    if (!is_string($type) || !isset($routes[$type])
+        || !is_string($month) || !preg_match('/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/D', $month)
+        || (!$all && (!is_string($office) || !ctype_digit($office)))) {
+        http_response_code(400);
+        exit('Select a valid month, report and department.');
+    }
+    $suffix = $routes[$type][(int)$all];
+    $file = 'print_monthly_preview' . ($suffix === '2' ? '2' : '_' . $suffix) . '.php';
+    $query = http_build_query(['dateFrom' => $month, 'doc_type' => $type, 'do_id' => $office]);
+    header('Location: ' . $file . '?' . $query, true, 303);
+    exit;
 }
- 
-}elseif($_POST['doc_type']==="CS Form 48 (1-15)"){
-
-if($_POST['do_id']==="print_all"){
-
 ?>
-<script>
-    
-    window.open('print_monthly_preview_csf48_1_15_all.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
-<?php
-
-}else{
-
-?>
-<script>
-    
-    window.open('print_monthly_preview_csf48_1_15_2.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
-<?php
-
-}
-
-}elseif($_POST['doc_type']==="CS Form 48 (16-31)"){
-    
-if($_POST['do_id']==="print_all"){
-
-?>
-<script>
-    
-    window.open('print_monthly_preview_csf48_16_31_all.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
-<?php
-
-}else{
-
-?>
-<script>
-    
-    window.open('print_monthly_preview_csf48_16_31_2.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
-<?php
-
-}
-
-}elseif($_POST['doc_type']==="Log Validation History"){
-        
-        if($_POST['do_id']==="print_all"){
-        
-        ?>
-        <script>
-            
-            window.open('print_monthly_preview_LogValidation_all.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-            
-        </script>
-        
-        <?php
-        
-        }else{
-        
-        ?>
-        <script>
-            
-            window.open('print_monthly_preview_LogValidation_2.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-            
-        </script>
-        
-        <?php
-        
-        }
-        
-        
-}else{
-
-if($_POST['do_id']==="print_all"){
-
-?>
-<script>
-    
-    window.open('print_monthly_preview_all.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
-<?php
-
-}else{
-
-?>
-<script>
-    
-    window.open('print_monthly_preview2.php?dateFrom=<?php echo $_POST['dateFrom']; ?>&doc_type=<?php echo $_POST['doc_type']; ?>&do_id=<?php echo $_POST['do_id']; ?>', '_blank');
-    
-</script>
-
-<?php } } ?>
-
-<script> window.location='printReports.php'; </script>
-
-<?php } ?>
-
-
-
-
-
 <?php if(isset($_POST['checkPrintDetailsMonthly_log_validation'])){ ?>
 <script>
     
